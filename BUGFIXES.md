@@ -312,3 +312,33 @@ After the quiz it turns into the smaller "For you today" lesson card. Side-by-si
 - Dashboard Learn card remains visible in Allowance mode.
 - Fin Academy entry and section are VIP-gated; free accounts do not see them. Academy initialization retries briefly while VIP entitlement loads.
 - Service worker cache version bumped to v83.
+
+### Merge v12 (dashboard hero scene + the HCI / Allowance / Academy update, reviewed)
+- Dashboard hero rebuilt to match the approved reference: wave greeting, a soft sage hill (SVG, follows the accent), Fin peeking over the card
+  (his lower 12% is tucked behind it so his own little hands rest on the edge), a cream speech bubble with a dark-green outline, a tail and sparkles,
+  then a clean card: label + progress bar on the left, amount and "of {income}" on the right, a hairline, Income | Spent, and the "where it went" line.
+  No income yet: the card shows a "+ Add income" button and "Or log your first expense". Colours come from theme variables; works in light, dark and any accent.
+  The earlier attempt in the HCI zip (`fin-dashboard-reference.css`) was written without being able to open a browser; it layered a flat blob over the bubble and was removed.
+- `fin-dock.js` marks the hero slot `has-fin` while Fin is docked (and clears it when minimized). The "Lv" chip is hidden while he is docked (his level is in Fin's week).
+- Reviewed and kept from the HCI zip: Allowance Mode (lump sum over a period; daily pace, remaining, overspend message), the mode switch, VIP Academy,
+  personalised lesson cards, the tutorial pictures. Tested: valid and invalid input, spending changes the pace, expenses before the period are ignored, overspend.
+- Bugs found in that zip and fixed:
+  - VIP Academy crashed on first draw (`$ is not defined` in vip-academy.js).
+  - Personalised lesson cards used undefined variables (`--card`, `--line`) and hard-coded greens: white cards with light text in dark mode.
+  - The Allowance form's "Period ends" date field overflowed the dialog on phones.
+  - "Open Academy" was dark text on the dark-green accent (3:1); now uses `--on-accent`. Close and setup buttons are at least 40px.
+  - The Academy hero was hard-coded green (ignored the accent); it now follows it.
+  - Loading screen: added a 6 second safety net so the app is never left hidden if sign-in is slow.
+  - "1 expense entries" wording. An undefined `--text2` in the loan history (mine from v7).
+  - Sizes below 11px in the new files; Fin's "Lv" chip was 9px.
+- `tests/`: removed `fin-first-run-audit.py` (it only checked that old strings existed); kept the other three; added `tests/browser/` (regression, UX audit, offline) with a README.
+- Cache is now `v90`.
+
+### Review pass v13 (static audit; no browser was available, so nothing here was visually verified)
+- Loan and wallet interest: `lastAccrual` was saved with `toISOString()` (UTC), so in UTC+8 it moved one day earlier on every accrual and interest could be charged early. It now uses the local date (`today(date)`).
+- Fin's Data Bank: "last month" used a UTC date and picked the wrong month between midnight and 8 AM in the Philippines; "last 7 days" had the same UTC mix. Both now use local dates.
+- Accessibility: removed `maximum-scale=1.0, user-scalable=no` from the viewport (pinch-zoom was blocked). Touch inputs are forced to 16px (consistency.css) so iOS does not auto-zoom into fields.
+- Text under 11px raised to 11px: menu label, chart labels, snapshot label, onboarding tag, streak tier / new badge.
+- Six buttons used fixed dark text on the accent colour; they now use `--on-accent`, so they stay readable on any accent.
+- Bottom sheet height uses `100dvh` so it is not cut off by mobile browser bars.
+- sw.js cache bumped to v91.

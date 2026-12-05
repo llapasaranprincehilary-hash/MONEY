@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>FINUITY</title>
 <meta name="description" content="FINUITY - a private, on-device tracker for income, expenses, wallets, loans, and savings goals.">
 <meta name="theme-color" content="#f6f2ea">
@@ -87,7 +87,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:
 .logo-text{color:var(--text);letter-spacing:-.02em}
 .logo-text span{color:var(--accent)}
 .sb-nav{padding:14px 10px;flex:1;overflow-y:auto}
-.nav-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted2);font-weight:700;padding:0 10px;margin:14px 0 5px}
+.nav-lbl{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted2);font-weight:700;padding:0 10px;margin:14px 0 5px}
 .nav-lbl:first-child{margin-top:0}
 .nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;cursor:pointer;border-radius:9px;color:var(--muted);font-size:13px;font-weight:500;transition:color var(--tr),background var(--tr),border-color var(--tr);user-select:none;margin-bottom:2px;position:relative;border-left:2px solid transparent}
 .nav-item:hover{color:var(--text);background:var(--surface2)}
@@ -215,7 +215,7 @@ body.light .topbar{background:rgba(255,255,255,.92)}
 .bc-bar.exp{background:var(--red-bg);border:1px solid var(--red);opacity:.4}
 .bc-bar.exp.cur{background:var(--red-bg);border-color:var(--red);opacity:1}
 .chart-labels{display:flex;gap:4px;margin-top:5px}
-.chart-labels span{flex:1;font-size:9px;color:var(--muted2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-labels span{flex:1;font-size:11px;color:var(--muted2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* CARDS */
 .card{contain:content;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 24px;margin-bottom:16px;box-shadow:var(--shadow-sm);transition:border-color var(--tr)}
@@ -475,7 +475,7 @@ body.light .sidebar{
 }
 .sb-nav{padding:16px 12px !important}
 .nav-lbl{
-  font-size:9px !important;
+  font-size:11px !important;
   letter-spacing:.18em !important;
   color:#383845 !important;
   font-weight:700 !important;
@@ -888,7 +888,7 @@ body.light .pin-key{background:rgba(0,0,0,.04) !important;border-color:rgba(0,0,
 @media(max-width:360px){
   .snapshot-grid{gap:6px}
   .snapshot-val{font-size:15px !important}
-  .snapshot-label{font-size:9px !important}
+  .snapshot-label{font-size:11px !important}
 }
 
 /* Custom checkbox with a checkmark icon (replaces plain native checkbox fill) */
@@ -1198,8 +1198,8 @@ label.fa-row{cursor:pointer}
 <link rel="stylesheet" href="bills.css">
 <link rel="stylesheet" href="polish.css">
 <link rel="stylesheet" href="consistency.css">
+<link rel="stylesheet" href="hero-scene.css">
 <link rel="stylesheet" href="virtual-pet/tour.css">
-<link rel="stylesheet" href="fin-dashboard-reference.css">
 <script>
 /* Instant lock: if this device has a PIN and the session isn't unlocked yet, hide the app
    content from the very first paint (before the big script below has even loaded). */
@@ -1326,12 +1326,12 @@ body[data-page="settings"] #fa-fab,body[data-page="export"] #fa-fab{display:none
 .ob-opt.sel .ob-tick{background:var(--accent);border-color:var(--accent)}
 .ob-tick svg{width:11px;height:11px;stroke:#080808;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.5);transition:opacity .15s var(--tr-micro),transform .22s var(--tr-spring)}
 .ob-opt.sel .ob-tick svg{opacity:1;transform:none}
-.ob-tag{display:inline-block;font-size:9px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--accent);background:var(--accent-bg);border:1px solid rgba(var(--accent-rgb),.25);padding:2px 7px;border-radius:99px;margin-left:8px;vertical-align:middle}
+.ob-tag{display:inline-block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--accent);background:var(--accent-bg);border:1px solid rgba(var(--accent-rgb),.25);padding:2px 7px;border-radius:99px;margin-left:8px;vertical-align:middle}
 .ob-other{display:block;margin-top:10px;width:100%;padding:12px 14px;border-radius:12px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--font-b);font-size:14px;outline:none;transition:border-color .15s}
 .ob-other:focus{border-color:var(--accent)}
 .ob-foot{display:flex;gap:10px;margin-top:14px;position:sticky;bottom:0;padding:14px 0 6px;background:linear-gradient(to top,var(--bg) 62%,transparent);z-index:2}
 .ob-btn{flex:1;padding:13px;border-radius:12px;font-family:var(--font-d);font-size:14px;font-weight:700;cursor:pointer;border:none;transition:background .15s,opacity .15s}
-.ob-btn.pri{background:var(--accent);color:#080808}
+.ob-btn.pri{background:var(--accent);color:var(--on-accent,#080808)}
 .ob-btn.pri:hover:not(:disabled){background:var(--accent-dim)}
 .ob-btn.pri:disabled{opacity:.35;cursor:not-allowed}
 .ob-btn.sec{flex:0 0 auto;padding:13px 20px;background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
@@ -1384,7 +1384,7 @@ body[data-page="settings"] #fa-fab,body[data-page="export"] #fa-fab{display:none
 .wal-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 /* editor sheet */
 .wal-ov{position:fixed;inset:0;z-index:1800;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px}
-.wal-sheet{width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow-y:auto;background:var(--surface);border:1px solid var(--border2);border-radius:24px;padding:20px 20px 18px;box-shadow:var(--shadow-lg);animation:obIn .26s var(--tr-enter)}
+.wal-sheet{width:100%;max-width:480px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--surface);border:1px solid var(--border2);border-radius:24px;padding:20px 20px 18px;box-shadow:var(--shadow-lg);animation:obIn .26s var(--tr-enter)}
 .wal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .wal-title{font-family:var(--font-d);font-size:18px;font-weight:700}
 .wal-x{width:32px;height:32px;border-radius:50%;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);cursor:pointer;font-size:13px}
@@ -1418,7 +1418,7 @@ body[data-page="settings"] #fa-fab,body[data-page="export"] #fa-fab{display:none
 .wal-err{color:var(--red);font-size:12px;min-height:18px;margin-bottom:4px}
 .wal-foot{display:flex;gap:10px}
 .wal-btn{flex:1;padding:13px;border-radius:12px;font-family:var(--font-d);font-size:14px;font-weight:700;cursor:pointer;border:none}
-.wal-btn.pri{background:var(--accent);color:#080808}
+.wal-btn.pri{background:var(--accent);color:var(--on-accent,#080808)}
 .wal-btn.pri:hover{background:var(--accent-dim)}
 .wal-btn.sec{flex:0 0 auto;padding:13px 20px;background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
 @media (max-width:520px){
@@ -1475,7 +1475,7 @@ body[data-page="settings"] #fa-fab,body[data-page="export"] #fa-fab{display:none
   .mt-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   #fa-fab{display:none !important}
   .bnav-plus-wrap{overflow:visible;pointer-events:none}
-  .bnav-plus{pointer-events:auto;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:#080808;font-size:32px;font-weight:500;line-height:1;cursor:pointer;margin-top:-26px;box-shadow:0 6px 18px rgba(var(--accent-rgb),.38),0 0 0 5px var(--bg);display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+  .bnav-plus{pointer-events:auto;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent,#080808);font-size:32px;font-weight:500;line-height:1;cursor:pointer;margin-top:-26px;box-shadow:0 6px 18px rgba(var(--accent-rgb),.38),0 0 0 5px var(--bg);display:flex;align-items:center;justify-content:center;padding:0 0 3px}
   .bnav-plus:active{transform:scale(.93)}
   .bnav-plus:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 }
@@ -1485,6 +1485,9 @@ body[data-page="settings"] #fa-fab,body[data-page="export"] #fa-fab{display:none
 // Keep the app shell hidden until Firebase authentication has resolved.
 // This prevents the active Dashboard from flashing on first-time visits.
 document.documentElement.classList.add('fin-auth-pending');
+// Safety net: if sign-in is slow or never answers (weak signal, offline), show the app anyway after 6 seconds.
+// Everything is saved on the phone, so the person can keep using it while sign-in catches up.
+setTimeout(function(){document.documentElement.classList.remove('fin-auth-pending')},6000);
 </script>
 <style>
 html.fin-auth-pending body .shell{visibility:hidden!important}
@@ -1597,7 +1600,7 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
       <span style="font-size:13px;color:var(--text);line-height:1.5">I have read and agree to the <b>Terms of Use</b> and <b>Privacy Policy</b>, and I consent to FINUITY collecting and processing my personal data as described, including storage and transfer to Google servers that may be outside the Philippines (Data Privacy Act of 2012).</span>
     </label>
 
-    <button id="terms-continue-btn" onclick="acceptTermsAndContinue()" disabled style="width:100%;background:var(--accent);color:#080808;border:none;padding:12px;border-radius:10px;font-family:var(--font-d);font-size:14px;font-weight:700;cursor:pointer;opacity:1">Agree &amp; Continue</button>
+    <button id="terms-continue-btn" onclick="acceptTermsAndContinue()" disabled style="width:100%;background:var(--accent);color:var(--on-accent,#080808);border:none;padding:12px;border-radius:10px;font-family:var(--font-d);font-size:14px;font-weight:700;cursor:pointer;opacity:1">Agree &amp; Continue</button>
     <div id="terms-error" class="pin-error" style="text-align:center"></div>
   </div>
 
@@ -1810,7 +1813,7 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 28px 24px;border-top:1px solid var(--border)">
       <button onclick="skipTutorial()" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;font-family:var(--font-b);padding:4px 0">Skip</button>
       <div style="display:flex;gap:6px;align-items:center" id="tut-dots"></div>
-      <button id="tut-next-btn" onclick="tutNext()" style="background:var(--accent);color:#080808;border:none;padding:10px 24px;border-radius:9px;font-family:var(--font-d);font-size:13px;font-weight:700;cursor:pointer;transition:background .15s">Next →</button>
+      <button id="tut-next-btn" onclick="tutNext()" style="background:var(--accent);color:var(--on-accent,#080808);border:none;padding:10px 24px;border-radius:9px;font-family:var(--font-d);font-size:13px;font-weight:700;cursor:pointer;transition:background .15s">Next →</button>
     </div>
   </div>
 </div>
@@ -2845,7 +2848,7 @@ if('serviceWorker' in navigator){
 #fa-snack.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #fa-snack button{background:var(--accent);color:var(--on-accent,#080808);border:0;border-radius:7px;padding:5px 11px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-b)}
 #fa-snack button+button{background:transparent;color:var(--muted);border:1px solid var(--border2)}
-#fa-fab{position:fixed;right:18px;bottom:84px;width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);color:#080808;font-size:28px;line-height:1;font-weight:600;cursor:pointer;z-index:900;box-shadow:var(--shadow-lg)}
+#fa-fab{position:fixed;right:18px;bottom:84px;width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent,#080808);font-size:28px;line-height:1;font-weight:600;cursor:pointer;z-index:900;box-shadow:var(--shadow-lg)}
 .fa-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .fa-chip{background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:var(--font-b)}
 .fa-chip:hover{border-color:var(--accent);color:var(--accent)}
@@ -3230,9 +3233,9 @@ function mount(){
 /* ---------- Fin's Data Bank ---------- */
 function S(){try{return state}catch(e){return{}}}
 function td(){try{return today()}catch(e){return new Date().toISOString().slice(0,10)}}
-function pm(){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return d.toISOString().slice(0,7)}
+function pm(){var n=new Date(),d=new Date(n.getFullYear(),n.getMonth()-1,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
 function inP(x,p){var d=String(x.date||x.dateStr||'').slice(0,10),t=td();if(p==='all')return true;if(!d)return false;
- if(p==='today')return d===t;if(p==='week'){var a=new Date(t);a.setDate(a.getDate()-6);return d>=a.toISOString().slice(0,10)&&d<=t}
+ if(p==='today')return d===t;if(p==='week'){var q=t.split('-'),a=new Date(+q[0],+q[1]-1,+q[2]-6);return d>=today(a)&&d<=t}
  if(p==='last')return d.slice(0,7)===pm();if(p==='year')return d.slice(0,4)===t.slice(0,4);return d.slice(0,7)===t.slice(0,7)}
 function per(q){return/today|ngayon|karon/.test(q)?'today':/last month|nakaraang buwan/.test(q)?'last':/week|linggo/.test(q)?'week':/year|taon/.test(q)?'year':/all time|overall|lahat|so far/.test(q)?'all':'month'}
 var PN={today:'today',week:'in the last 7 days',month:'this month',last:'last month',year:'this year',all:'so far'};

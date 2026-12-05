@@ -22,15 +22,16 @@ var modules=[
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function vip(){try{return W.FinVip&&FinVip.isVip&&FinVip.isVip()}catch(e){return false}}
 function uid(){try{return cloudUser&&cloudUser.uid||'guest'}catch(e){return 'guest'}}
-function load(){try{return JSON.parse(localStorage.getItem(KEY+':'+uid())||'{}')}catch(e){return {}}}
+function load(forUid){try{return JSON.parse(localStorage.getItem(KEY+':'+(forUid||uid()))||'{}')}catch(e){return {}}}
 function save(p){try{localStorage.setItem(KEY+':'+uid(),JSON.stringify(p))}catch(e){}}
-var progress=load(),view={lesson:null,answer:null,checked:false};
+var progress={},progressUid='',view={lesson:null,answer:null,checked:false};
+function syncProgress(){var current=uid();if(current!==progressUid){progressUid=current;progress=load(current);view={lesson:null,answer:null,checked:false};}}
 function completed(id){return !!(progress.done&&progress.done[id])}
 function countDone(){var n=0;modules.forEach(function(m){m.lessons.forEach(function(l){if(completed(l.id))n++})});return n}
 function xp(){return countDone()*50}
 function unlocked(mIdx,lIdx){if(!vip()&&!(mIdx===0&&lIdx===0))return false;if(mIdx===0&&lIdx===0)return true;if(!vip())return false;var prev;if(lIdx>0)prev=modules[mIdx].lessons[lIdx-1];else prev=modules[mIdx-1].lessons[modules[mIdx-1].lessons.length-1];return completed(prev.id)}
-function root(){return $(ROOT)}
-function render(){var r=root();if(!r)return;var isv=vip(),done=countDone(),total=10;
+function root(){return D.getElementById(ROOT)}
+function render(){syncProgress();var r=root();if(!r)return;if(!vip()){r.innerHTML='';return;}var isv=vip(),done=countDone(),total=10;
  if(view.lesson){renderLesson(r,isv);return;}
  var h='<div class="va-shell"><div class="va-hero"><div class="va-hero-top"><span class="va-label">✦ FINUITY VIP ACADEMY</span><span class="va-xp">'+xp()+' XP</span></div><h2>Learn money. Practice decisions. Grow confidence.</h2><p>Short, friendly lessons based on your IS313 Financial Management modules. Learn with Fin, then check your understanding.</p><div class="va-progress"><div><b>'+done+' / '+total+'</b><span> lessons completed</span></div><div class="va-bar"><i style="width:'+Math.round(done/total*100)+'%"></i></div></div></div>';
  h+='<div class="va-modules">';modules.forEach(function(m,mi){h+='<section class="va-module"><div class="va-module-head"><div><div class="va-kicker">'+esc(m.subtitle)+'</div><h3>'+esc(m.title)+'</h3><p>'+esc(m.desc)+'</p></div><span class="va-count">'+m.lessons.filter(function(l){return completed(l.id)}).length+' / '+m.lessons.length+'</span></div><div class="va-lesson-list">';m.lessons.forEach(function(l,li){var open=unlocked(mi,li),done=completed(l.id),preview=mi===0&&li===0&&!isv;h+='<button class="va-lesson '+(!open?'locked':'')+' '+ (done?'done':'')+'" data-va-open="'+l.id+'" '+(!open?'disabled':'')+'><span class="va-number">'+(done?'✓':(open?'▶':'🔒'))+'</span><span class="va-lesson-copy"><b>'+esc(l.title)+'</b><small>'+esc(l.time)+' · '+esc(l.tag)+(preview?' · Free preview':'')+'</small></span><span class="va-chevron">›</span></button>'});h+='</div></section>'});h+='</div>';
@@ -47,9 +48,15 @@ function renderLesson(r,isv){var l=view.lesson;if(!l){render();return}var done=c
  h+='</article></div>';r.innerHTML=h;
  r.querySelector('[data-va-back]').onclick=function(){view.lesson=null;render()};r.querySelectorAll('[data-va-option]').forEach(function(b){b.onclick=function(){if(view.checked)return;view.answer=+b.dataset.vaOption;render()}});var check=r.querySelector('[data-va-check]');if(check)check.onclick=function(){if(view.answer!==null){view.checked=true;render()}};var retry=r.querySelector('[data-va-retry]');if(retry)retry.onclick=function(){view.answer=null;view.checked=false;render()};var complete=r.querySelector('[data-va-complete]');if(complete)complete.onclick=function(){if(!progress.done)progress.done={};if(!progress.done[l.id])progress.done[l.id]=Date.now();save(progress);view.lesson=null;render()};
 }
-var vipInitRetries=0;function init(){if(!vip()){if(vipInitRetries++<20)setTimeout(init,500);return;}var learn=document.getElementById('learn');if(learn&&!document.getElementById('va-entry')){var entry=document.createElement('div');entry.id='va-entry';entry.className='va-entry';entry.innerHTML='<div class="va-entry-copy"><span class="va-label">✦ VIP LEARNING</span><b>Fin Academy</b><p>Go beyond tracking. Learn how money works, practice decisions, and grow with Fin.</p></div><button class="va-entry-btn" type="button">Open Academy ↗</button>';learn.insertBefore(entry,learn.querySelector('#learn-root'));entry.querySelector('button').onclick=function(){if(!vip())return;show('vipacademy');render()}}
- var sec=document.getElementById('vipacademy');if(!sec){sec=document.createElement('div');sec.id='vipacademy';sec.className='section';sec.innerHTML='<div class="page-hd"><div class="page-title">Fin Academy</div><div class="page-sub">VIP financial learning</div></div><div id="'+ROOT+'"></div>';var main=document.querySelector('main')||document.querySelector('.main-content')||document.body;main.appendChild(sec)}render();
+function ensureVipUI(){
+ var learn=document.getElementById('learn'),entry=document.getElementById('va-entry'),sec=document.getElementById('vipacademy');
+ if(!vip()){if(entry)entry.remove();if(sec){var wasActive=sec.classList.contains('active');sec.classList.remove('active');sec.style.display='none';var rr=root();if(rr)rr.innerHTML='';if(wasActive&&typeof show==='function')show('dashboard');}return;}
+ if(learn&&!entry){entry=document.createElement('div');entry.id='va-entry';entry.className='va-entry';entry.innerHTML='<div class="va-entry-copy"><span class="va-label">✦ VIP LEARNING</span><b>Fin Academy</b><p>Go beyond tracking. Learn how money works, practice decisions, and grow with Fin.</p></div><button class="va-entry-btn" type="button">Open Academy ↗</button>';learn.insertBefore(entry,learn.querySelector('#learn-root'));entry.querySelector('button').onclick=function(){if(!vip())return;show('vipacademy');render();};}
+ if(!sec){sec=document.createElement('div');sec.id='vipacademy';sec.className='section';sec.innerHTML='<div class="page-hd"><div class="page-title">Fin Academy</div><div class="page-sub">VIP financial learning</div></div><div id="'+ROOT+'"></div>';var main=document.querySelector('main')||document.querySelector('.main-content')||document.body;main.appendChild(sec);}
+ sec.style.display='';
 }
-W.FinAcademy={open:function(){if(!vip())return;show('vipacademy');render()},render:render,modules:modules,resetProgress:function(){progress={};save(progress);render()}};
+function refresh(){syncProgress();ensureVipUI();if(vip())render();}
+function init(){refresh();}
+W.FinAcademy={open:function(){refresh();if(!vip())return;show('vipacademy');render();},render:render,refresh:refresh,modules:modules,resetProgress:function(){syncProgress();progress={};save(progress);render()}};
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',init);else init();
 })();

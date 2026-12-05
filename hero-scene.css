@@ -1,0 +1,73 @@
+/* Dashboard hero scene (matches the approved reference):
+   a soft hill, Fin peeking over the top of the card with his hands on the edge, a speech bubble, then a clean card with
+   label + bar on the left and the amount on the right. Colours come from the theme variables, so it works in light, dark and any accent. */
+:root{--fin-dock:104px;--fin-gold:#f2c230}
+@media (max-width:380px){:root{--fin-dock:92px}}
+@media (min-width:900px){:root{--fin-dock:120px}}
+
+/* the old card wrapper becomes a plain stage; the real card is .hs-card */
+#dashboard #month-snapshot.snapshot-card{background:none !important;border:0 !important;box-shadow:none !important;padding:0 !important;border-radius:0 !important}
+#dashboard #month-snapshot>.hs{display:block;gap:0}
+
+.hs{--hill:color-mix(in oklab,var(--accent) 44%,var(--bg));--bub:color-mix(in srgb,var(--surface) 62%,#fbe9bf);--bub-line:color-mix(in srgb,var(--accent) 78%,#000)}
+body:not(.light) .hs{--hill:color-mix(in oklab,var(--accent) 28%,var(--bg));--bub:var(--surface2);--bub-line:color-mix(in srgb,var(--accent) 70%,var(--bg))}
+
+/* stage: Fin + bubble over the hill */
+.hs-stage{position:relative;display:grid;grid-template-columns:calc(var(--fin-dock) + 16px) minmax(0,1fr);column-gap:10px;align-items:end;padding:24px 0 0}
+.hs-hill{position:absolute;left:0;right:0;bottom:-14px;width:100%;height:calc(var(--fin-dock) + 16px);z-index:0;pointer-events:none}
+.hs-hill path{fill:var(--hill)}
+
+/* Fin's seat: his lower 28% sits behind the card (the pet layer is clipped to match, see below) */
+.hs .snap-fin-slot{position:relative;z-index:1;grid-column:1;margin-left:16px;width:var(--fin-dock);height:var(--fin-dock);margin-bottom:calc(var(--fin-dock) * -.12)}
+/* Fin's own sprite hands rest on the card edge (the edge sits at 88% of his height, right where they are) */
+#fin-pet-root.fin-docked{--fin-avatar-size:var(--fin-dock)}
+#fin-pet-root.fin-docked .fin-avatar-wrap{clip-path:inset(-26px -26px 12% -26px)}
+#fin-pet-root.fin-docked .fin-lv{display:none}   /* the badge would be cut by the card; his level is shown in Fin's week */
+
+/* sparkles (Fin's own gold) */
+.hs-spark{position:absolute;width:26px;height:26px;z-index:2;pointer-events:none}
+.hs-spark path{fill:none;stroke:var(--fin-gold);stroke-width:3.2;stroke-linecap:round}
+.hs-spark-a{left:calc(var(--fin-dock) + 2px);top:12px}
+.hs-spark-b{right:6px;top:0;transform:scaleX(-1)}
+
+/* speech bubble: cream, dark-green outline, tail pointing at Fin */
+#dashboard .hs-stage .snap-say{grid-column:2;position:relative;z-index:2;align-self:end;margin:0 0 18px !important;padding:14px 18px !important;
+  background:var(--bub) !important;border:2px solid var(--bub-line) !important;border-radius:26px !important;color:var(--text);font-size:15px;line-height:1.4;box-shadow:0 8px 18px -12px rgba(0,0,0,.35) !important}
+#dashboard .hs-stage .snap-say::before{content:'' !important;position:absolute !important;left:-10px !important;top:auto !important;bottom:15px !important;width:15px !important;height:15px !important;margin:0 !important;
+  background:var(--bub) !important;border:0 !important;border-left:2px solid var(--bub-line) !important;border-bottom:2px solid var(--bub-line) !important;border-radius:0 0 0 4px !important;transform:rotate(45deg) !important}
+#dashboard .hs-stage .snap-say.tone-over{--bub-line:var(--tri-c)}
+#dashboard .hs-stage .snap-say.tone-tight,#dashboard .hs-stage .snap-say.tone-watch{--bub-line:color-mix(in srgb,var(--tri-c) 65%,var(--accent))}
+
+/* the card */
+.hs-card{position:relative;z-index:2;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-surface,22px);padding:18px 20px 10px;text-align:left !important}
+.hs-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"kick amt" "track amt";column-gap:18px;align-items:center}
+.hs-row .snap-kicker{grid-area:kick;align-self:end;font-size:15px;line-height:1.3;color:var(--text);margin:0 0 10px;text-transform:none;letter-spacing:0;font-weight:500}
+.hs-row .snap-track{grid-area:track;align-self:start;height:10px;margin:0;border-radius:99px;background:var(--surface3);overflow:hidden}
+.hs-row .snap-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 82%,#000),var(--accent));transition:width .5s var(--ease,ease)}
+.hs-row .snap-track i.over{background:var(--tri-c)}
+.hs-row .snap-track i.warn{background:linear-gradient(90deg,var(--accent),var(--tri-c))}
+.hs-amount{grid-area:amt;text-align:right;min-width:0}
+.hs-amount .snap-big{font-size:clamp(26px,7.4vw,32px);line-height:1.05;margin:0}
+.hs-amount .snap-big.idle{color:var(--muted)}
+.hs-of{margin-top:5px;font-size:14px;color:var(--muted)}
+.hs-cta{margin-top:8px;min-height:36px;padding:0 16px;border:0;border-radius:99px;background:var(--accent);color:var(--on-accent,#0b1204);font:600 13px var(--font-b,inherit);cursor:pointer}
+.hs-cta:active{transform:scale(.97)}
+
+/* Income | Spent */
+.hs .snap-pair{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:14px 0 0;padding:0;border-top:1px solid var(--border)}
+#dashboard .hs .snap-mini{display:grid !important;grid-template-columns:8px minmax(0,1fr) auto;grid-template-areas:"dot lab chev" "amt amt chev";column-gap:8px;row-gap:2px;align-items:center;justify-items:start;min-height:56px;padding:12px 4px 8px;background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;text-align:left;color:var(--text);cursor:pointer}
+#dashboard .hs .snap-mini.out{border-left:1px solid var(--border) !important;padding-left:16px}
+#dashboard .hs .snap-mini::before{content:'';grid-area:dot;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+#dashboard .hs .snap-mini.out::before{background:var(--tri-c)}
+#dashboard .hs .snap-mini span::before,#dashboard .hs .snap-mini b::before{display:none !important}
+#dashboard .hs .snap-mini span{grid-area:lab;font-size:13px;color:var(--muted)}
+#dashboard .hs .snap-mini b{grid-area:amt;font-size:16px;font-weight:600;line-height:1.2}
+#dashboard .hs .snap-mini i{grid-area:chev;color:var(--muted);font-style:normal;font-size:18px}
+
+/* the "where it went" line and the first-run link */
+.hs-ins{margin:0;padding:10px 2px 8px;border-top:1px dashed var(--border);font-size:13px;line-height:1.5;color:var(--muted)}
+.hs-ins strong{color:var(--text)}
+.hs-link{background:none;border:0;padding:6px 0;min-height:36px;color:var(--accent);font:600 13px var(--font-b,inherit);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* greeting */
+.wave{display:inline-block}

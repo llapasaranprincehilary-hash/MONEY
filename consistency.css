@@ -52,3 +52,6 @@ html body:not(.light){--muted2:#9a9487}
   .money-tabs{margin-left:-12px !important;margin-right:-12px !important}   /* the bar assumed 16px of page padding; phones this narrow use 12px */
 }
 #export .btn{white-space:normal;line-height:1.25;padding-left:12px;padding-right:12px}
+
+/* Pinch-zoom is allowed again (accessibility), so keep iOS from auto-zooming into fields: touch inputs are always 16px. */
+@media (pointer:coarse){html body :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){font-size:16px !important}}

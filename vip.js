@@ -348,7 +348,7 @@ function renderMeter(){
   var u=usage(),h='<button type="button" class="vp-strip" data-vp="open"><span class="vp-st-i">'+ic('crown')+'</span><span class="vp-st-t">Free plan: '+u.n+' of '+u.wl+' accounts, <span class="mv">'+pk(u.assets)+'</span>'+' of '+pk(u.bl)+'</span><b>Upgrade</b></button>';
   if(el._h!==h){el._h=h;el.innerHTML=h}
 }
-function renderAll(){try{renderCard();renderMeter();renderScanPill();if(W.FinLife)FinLife.applyFin()}catch(e){console.error('vip',e)}}
+function renderAll(){try{renderCard();renderMeter();renderScanPill();if(W.FinLife)FinLife.applyFin();if(W.FinAcademy&&FinAcademy.refresh)FinAcademy.refresh()}catch(e){console.error('vip',e)}}
 function nudge(){
   if(isVip())return;
   var u=usage(),top=Math.max(u.pw,u.pb);

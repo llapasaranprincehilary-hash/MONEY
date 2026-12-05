@@ -1,20 +1,15 @@
-# FINUITY v16 — final release review
+# Release check (v12)
 
-## Automated checks completed
-- All JavaScript files pass `node --check`.
-- Personalized learning scenarios pass the included Node test harness (`node tests/personal-learning.test.cjs`).
-- Static release audit passes: local links/references across all HTML pages, duplicate IDs in `index.html`, CSS parsing, and 43 service-worker precache entries.
-- ZIP integrity check passes after packaging.
+Run in headless Chromium with Firebase stubbed and seeded data, from the packaged zip.
 
-## Environment limitation
-- A Chromium runtime smoke test was attempted, but browser navigation is blocked by the execution environment's administrator policy (`ERR_BLOCKED_BY_ADMINISTRATOR`). Therefore real UI flows, authentication, mobile layout, and browser console behavior are **not runtime-verified here**.
+## Verified
+- App renders and runs with no JavaScript errors on all pages, light and dark, at 360 / 412 / 1024px; no sideways scroll.
+- Dashboard hero scene: Fin overlaps the card edge by ~12%, bubble sits above the card, 360px, desktop, hidden numbers, violet accent, empty state.
+- Wallet and loan interest maths; loan payments (owe vs owed to me) with no double counting; offline start (service worker) including the hero and Learn pictures.
+- Allowance Mode: validation, daily pace maths, spending updates, before-period expenses ignored, overspend.
+- VIP Academy as a regular user (no entry) and as VIP (10 lessons, sequential unlock, quiz feedback).
+- Measured UX audit (overflow, clipped text, tap targets, text size, labels, contrast) at 360 and 412px: no real findings.
+- Static: every file referenced by the page exists and is in the offline list; JS parses; release-audit, personal-learning and academy tests pass.
 
-## Before public launch
-- Add/confirm the registered business address in `legal-data.js` (`LEGAL_ADDRESS` is currently blank).
-- Have the Terms, Privacy, and Refund policy reviewed for the actual business and Philippine requirements; confirm the email/support/refund promises are operational.
-- Follow `DEPLOY-GITHUB.md`: configure GitHub Pages, Firebase authorized domain, API restrictions, Firestore ownership rules, and replace the backend CORS placeholder with your exact deployed origin.
-- Payment, Smart receipt scanning, and closed-app reminders require their backend setup described in `backend/SETUP-PAYMENTS.md`; do not advertise them as live until tested.
-- After deployment, run the manual smoke test from a real phone and desktop browser: sign-up/sign-in, add/edit/delete transactions, wallets, goals, loans, backup/restore, allowance mode, Learn and personalized challenges, theme, offline reopen, and logout/delete account.
-
-## Release status
-**Release candidate — not fully launch-cleared.** Static checks and targeted logic tests passed; the browser runtime and business/legal deployment checklist remain outstanding.
+## Not verified
+- A real phone or installed app, Safari / iPhone, real Google sign-in and cloud sync, real payments, the camera receipt scan, push reminders, the web fonts (blocked in these runs).

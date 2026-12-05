@@ -213,11 +213,11 @@ function catHTML(k){return '<span class="cat-ic cat-'+esc(k)+'">'+FinIcons.ic(CA
 let expFilter='all';
 
 function cents(v){return Math.round(v*100)/100;} // amounts are stored in whole centavos (0.004 -> 0 is rejected, 12.345 -> 12.35)
-function today(){
+function today(dt){
   // Local calendar date, not UTC - toISOString() converts to UTC first, which
   // in timezones ahead of UTC (e.g. UTC+8) mislabels anything logged between
-  // midnight and sunrise as the previous day.
-  const d=new Date();
+  // midnight and sunrise as the previous day. Pass a Date to format that date the same way.
+  const d=(dt instanceof Date&&!isNaN(dt))?dt:new Date();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 
@@ -979,7 +979,7 @@ function renderDash(){
   const _gr=_h<12?'Good morning':_h<17?'Good afternoon':'Good evening';
   const _nm=state.username?(', '+esc(state.username)):'';
   const _gEl=document.getElementById('dash-greeting');
-  if(_gEl)_gEl.innerHTML=_gr+_nm;
+  if(_gEl)_gEl.innerHTML=_gr+_nm+' <span class="wave" aria-hidden="true">\u{1F44B}</span>';
   document.getElementById('topbar-date').textContent=now.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
 
   const totalBal=(state.wallets||[]).reduce((a,w)=>a+w.balance,0);
@@ -1011,7 +1011,7 @@ function renderDash(){
   const _elapsed=now.getDate()/new Date(curYear,now.getMonth()+1,0).getDate();
   const _tl=(function(){try{return (localStorage.getItem('finLang')||'')==='tl';}catch(e){return false;}})();
   let _say,_tone;
-  if(curInc<=0){_tone='idle';_say=(state.income.length===0&&state.expenses.length===0)?(_tl?'Uy, tara! Simulan natin sa unang kita o gastos mo. Tutulungan kitang gumawa ng mas malinaw na plan—walang judgment.':"Hey, let's start small. Log your first income or expense, and I'll help you make sense of your money—no judgment.") : (_tl?'I-add mo muna ang kita mo para makita natin kung ano ang natitira.':"Add your income so we can work out what is available to you this month.");}
+  if(curInc<=0){_tone='idle';_say=_tl?'I-add mo muna ang kita mo para makita natin kung ano ang natitira.':"Add your income and I'll show what's left this month.";}
   else if(curRem<0){_tone='over';_say=_tl?`${_m(Math.abs(curRem))} na ang lampas mo ngayong buwan. Tingnan natin kung ano ang puwedeng bawasan.`:`You're ${_m(Math.abs(curRem))} over this month. Let's look at what to trim first.`;}
   else if(curRem<curInc*0.1){_tone='tight';_say=_tl?`${_m(curRem)} na lang at ${_daysLeft} araw pa. Mga kailangan lang muna.`:`Only ${_m(curRem)} left with ${_daysLeft} day${_daysLeft===1?'':'s'} to go. Essentials only for now.`;}
   else if(curExp/curInc>_elapsed+0.15){_tone='watch';_say=_tl?'Mas mabilis ang gastos mo kaysa sa takbo ng buwan. Dahan-dahan muna.':"You're spending faster than the month is moving. Ease off a little.";}
@@ -1034,22 +1034,40 @@ function renderDash(){
   const _spentPct=curInc>0?clamp(Math.round(curExp/curInc*100),0,100):0;
   if(_unpaidBills>0&&_tone!=='idle'){const _bt=_tl?`${_f(_unpaidBills)} pa ang bayarin na hindi pa bayad.`:`${_f(_unpaidBills)} in bills still to pay.`;_ins=_ins?_ins+' '+_bt:_bt;}
   const _barCls=curRem<0?'over':_spentPct>=90?'warn':'';
+  // ── hero scene ──  soft hill + Fin peeking over the card + speech bubble, then the card: label and bar on the left, amount on the right
+  const _hasData=(state.income.length>0||state.expenses.length>0);
+  const _used=Math.max(0,curInc-curRem);                       // spent so far + bills still to pay
+  const _usedPct=curInc>0?clamp(Math.round(_used/curInc*100),0,100):0;
+  const _fillCls=curRem<0?'over':_usedPct>=90?'warn':'';
+  const _hill='<svg class="hs-hill" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 50C18 40 30 8 56 8C82 8 92 52 121 60C160 70 240 72 275 66C305 60 318 2 345 3C370 4 385 40 400 62L400 100L0 100Z"/></svg>';
+  const _spark=(c)=>'<svg class="hs-spark '+c+'" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><path d="M4 21L9 15M12 13V5M16 17L23 13"/></svg>';
+  const _rightHTML=curInc<=0
+    ? `<div class="snap-big idle">${fmtBal(0)}</div><button type="button" class="hs-cta" onclick="show('income');setTimeout(()=>document.getElementById('inc-amount')?.focus(),100)">+ Add income</button>`
+    : `<div class="snap-big ${curRem<0?'neg':''}">${fmtBal(curRem)}</div><div class="hs-of">of ${fmtBal(curInc)}</div>`;
+  const _insHTML=(!_hasData&&curInc<=0)
+    ? `<div class="hs-ins"><button type="button" class="hs-link" onclick="show('expenses');setTimeout(()=>document.getElementById('exp-desc')?.focus(),100)">Or log your first expense</button></div>`
+    : (_ins?`<div class="hs-ins snap-say-2">${_ins}</div>`:'');
   document.getElementById('month-snapshot').innerHTML=`
-    <div class="snap-row"><div class="snap-fin-slot" id="fin-slot" aria-hidden="true"></div>
-    <div class="snap-say tone-${_tone}" role="status"><span>${_say}</span>${(state.income.length===0&&state.expenses.length===0)?`<div class="snap-first-actions"><button type="button" onclick="show('income');setTimeout(()=>document.getElementById('inc-amount')?.focus(),100)">${_tl?'Add first income':'Add first income'}</button><button type="button" class="secondary" onclick="show('expenses');setTimeout(()=>document.getElementById('exp-desc')?.focus(),100)">${_tl?'Log a first expense':'Log a first expense'}</button></div>`:''}${_ins?`<span class="snap-say-2">${_ins}</span>`:''}</div>
-    <div class="snap-main">
-    <div class="snap-top">
-      <div>
-        <div class="snap-kicker">${_bills?'Yours to spend in '+curMonthName+', after bills':'Left to spend in '+curMonthName}</div>
-        <div class="snap-big ${curInc<=0?'idle':curRem<0?'neg':''}">${curInc<=0?'—':fmtBal(curRem)}</div>
+    <div class="hs">
+      <div class="hs-stage">
+        ${_hill}
+        <div class="snap-fin-slot" id="fin-slot" aria-hidden="true"></div>
+        ${_spark('hs-spark-a')}${_spark('hs-spark-b')}
+        <div class="snap-say tone-${_tone}" role="status"><span>${_say}</span></div>
       </div>
-      <div class="snap-pair">
-        <button type="button" class="snap-mini in" onclick="openStatsModal('income','month')" ><span>Income</span><b>${fmtBal(curInc)}</b><i aria-hidden="true">›</i></button>
-        <button type="button" class="snap-mini out" onclick="openStatsModal('expenses','month')" ><span>Spent</span><b>${fmtBal(curExp)}</b><i aria-hidden="true">›</i></button>
+      <div class="hs-card">
+        <div class="hs-row">
+          <div class="snap-kicker">${_bills?'Yours to spend in '+curMonthName:'Left to spend in '+curMonthName}</div>
+          <div class="hs-amount">${_rightHTML}</div>
+          <div class="snap-track" role="progressbar" aria-label="Share of this month's income already spent or promised to bills" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${_usedPct}"><i class="${_fillCls}" style="width:${_usedPct}%"></i></div>
+        </div>
+        <div class="snap-pair">
+          <button type="button" class="snap-mini in" onclick="openStatsModal('income','month')"><span>Income</span><b>${fmtBal(curInc)}</b><i aria-hidden="true">›</i></button>
+          <button type="button" class="snap-mini out" onclick="openStatsModal('expenses','month')"><span>Spent</span><b>${fmtBal(curExp)}</b><i aria-hidden="true">›</i></button>
+        </div>
+        ${_insHTML}
       </div>
-    </div>
-    <div class="snap-track"><i class="${_barCls}" style="width:${_spentPct}%"></i></div>
-    </div></div>`;
+    </div>`;
 
   // Hero
   const balStr=Number(totalBal).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -2756,7 +2774,7 @@ function applyLoanInterest(){
     const daysAdvanced=Math.round(periods*(daysPerPeriod[l.interestFreq]||30.4375));
     const newAccrual=new Date(ldate(l.lastAccrual||l.interestStart));
     newAccrual.setDate(newAccrual.getDate()+daysAdvanced);
-    l.lastAccrual=newAccrual.toISOString().slice(0,10);
+    l.lastAccrual=today(newAccrual);
     // Interest only grows the balance. It is NOT spending (nothing left a wallet yet), and the payoff is logged
     // as a payment later, so logging it as an expense would count the same money twice. Keep a history on the loan.
     if(!l.interestLog)l.interestLog=[];
@@ -2788,7 +2806,7 @@ function applyWalletInterest(){
     const daysAdvanced=Math.round(periods*(daysPerPeriod[w.interestFreq]||365.25));
     const newAccrual=new Date(ldate(w.lastAccrual||w.interestStart));
     newAccrual.setDate(newAccrual.getDate()+daysAdvanced);
-    w.lastAccrual=newAccrual.toISOString().slice(0,10);
+    w.lastAccrual=today(newAccrual);
     // Log as income
     const yr=new Date().getFullYear();
     const mo=new Date().toLocaleString('en-US',{month:'long'});
