@@ -15,7 +15,7 @@ async def main():
         await ctx.add_init_script("if(!localStorage.getItem('kwentadoV1')){localStorage.setItem('kwentadoV1',%s);localStorage.setItem('mtTutDone','1');}"%json.dumps(json.dumps(boot.seed())))
         pg=await ctx.new_page(); pg.set_default_timeout(6000)
         await pg.goto('http://localhost:8797/index.html'); await pg.wait_for_timeout(4500)
-        info=await pg.evaluate("""(async()=>{const k=await caches.keys();const c=await caches.open(k.find(n=>/shell/.test(n)));const reqs=(await c.keys()).map(r=>r.url);return {cache:k,count:reqs.length,has:['allowance.js','hero-scene.css','vip-academy.js','consistency.css','tutorial-1.jpg','learn-images.js'].map(f=>[f,reqs.some(u=>u.includes(f))])}})()""")
+        info=await pg.evaluate("""(async()=>{const k=await caches.keys();const c=await caches.open(k.find(n=>/shell/.test(n)));const reqs=(await c.keys()).map(r=>r.url);return {cache:k,count:reqs.length,has:['finuity-update.js','hero-scene.css','vip-academy.js','consistency.css','tutorial-1.jpg','learn-images.js'].map(f=>[f,reqs.some(u=>u.includes(f))])}})()""")
         print('PRECACHE',json.dumps(info),flush=True)
         await ctx.set_offline(True); await pg.reload(); await pg.wait_for_timeout(2500)
         try:

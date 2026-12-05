@@ -40,17 +40,11 @@ async def cb(pg,errs):
             r=await pg.evaluate(JS,page)
             for k,v in r.items():
                 for it in v: res[k][it].add(page+'/'+th[0])
-        # academy + allowance dialog
+        # academy dialog
         await pg.evaluate("(()=>{FinAcademy.open();return 1})()"); await pg.wait_for_timeout(500)
         r=await pg.evaluate(JS,'vip-academy-root') ; 
         for k,v in r.items():
             for it in v: res[k][it].add('academy/'+th[0])
-        await pg.evaluate("show('dashboard')"); await pg.wait_for_timeout(300)
-        await pg.evaluate("(()=>{FinAllowance.open();return 1})()"); await pg.wait_for_timeout(400)
-        r=await pg.evaluate(JS.replace("const sec=document.getElementById(pageId)||document.body","const sec=document.querySelector('.al-modal')||document.body"),'x')
-        for k,v in r.items():
-            for it in v: res[k][it].add('allowance-form/'+th[0])
-        await pg.evaluate("document.querySelector('.al-modal button[aria-label],.al-modal-h button')&&document.querySelector('.al-modal-h button').click()"); await pg.wait_for_timeout(200)
     print('WIDTH',width,'JS errors:',errs[:3])
     for k in ['overflow','clipped','tiny','small','noName','contrast']:
         print('  ',k,len(res[k]))
