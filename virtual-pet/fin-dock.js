@@ -23,7 +23,11 @@
   }
   function update(){
     raf=0;
-    if(!root||root.classList.contains('fin-dragging')||root.classList.contains('fin-minimized'))return;
+    if(!root||root.classList.contains('fin-dragging')||root.classList.contains('fin-minimized')){
+      // a minimized Fin is not sitting on the card, so the hero must not draw hands for him
+      if(root&&root.classList.contains('fin-minimized')){var _s=document.getElementById('fin-slot');if(_s)_s.classList.remove('has-fin');}
+      return;
+    }
     var slot=document.getElementById('fin-slot'),dash=document.getElementById('dashboard');
     var on=!!(slot&&dash&&dash.classList.contains('active')&&slot.offsetParent);
     var s=size();
@@ -33,6 +37,7 @@
     if(want!==docked){docked=want;glide();}
     if(want)place(r.left,r.top);else{var c=corner();place(c.x,c.y);}
     root.classList.toggle('fin-docked',want);
+    if(slot)slot.classList.toggle('has-fin',want);   // lets the hero show the little hands on the card edge
     fitBubble();
   }
   // Keep the speech bubble on screen: if it would poke out of the left or top edge, open it the other way.
