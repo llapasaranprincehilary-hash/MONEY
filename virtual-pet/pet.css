@@ -423,15 +423,61 @@
   #fin-pet-root.fin-furious .fin-avatar-wrap{animation:none !important;}
 }
 
-/* ---------- bubble stays on screen when Fin sits at the left or top edge ----------
-   Normally the bubble opens up and to the LEFT of Fin. When Fin is docked in the
-   dashboard card (left side) or dragged near an edge, that would push it off-screen,
-   so it opens down and to the RIGHT instead. */
-#fin-pet-root.fin-docked .fin-bubble,
+/* ---------- ONE bubble: placement ----------
+   Corner (default): opens up and to the LEFT of Fin. Near the left/top edge it flips below and to the right.
+   Docked on the dashboard card: Fin's own bubble opens BESIDE him, in the exact spot of the hero message
+   (fin-dock.js measures it into --hb-left / --hb-bottom / --hb-w), so it never covers the balance.
+   A tall one that would poke out of the top opens below him instead (.fin-bub-below). */
 #fin-pet-root.fin-bub-flip .fin-bubble{
   right:auto;left:0;bottom:auto;top:calc(var(--fin-avatar-size) + 10px);
   border-radius:4px 16px 16px 16px;transform-origin:top left;
 }
+#fin-pet-root.fin-docked .fin-bubble{
+  right:auto;top:auto;left:var(--hb-left,calc(100% + 10px));bottom:var(--hb-bottom,18px);
+  max-width:var(--hb-w,230px);transform-origin:bottom left;
+  /* same look as the hero message he normally speaks through: cream, outlined, tail pointing at him */
+  background:var(--fb-bg,var(--surface));border:2px solid var(--fb-line,var(--border2));border-radius:22px;
+}
+#fin-pet-root.fin-docked .fin-bubble::before{
+  content:'';position:absolute;left:-10px;bottom:15px;width:15px;height:15px;background:var(--fb-bg,var(--surface));
+  border:0;border-left:2px solid var(--fb-line,var(--border2));border-bottom:2px solid var(--fb-line,var(--border2));
+  border-radius:0 0 0 4px;transform:rotate(45deg);
+}
+#fin-pet-root.fin-docked.fin-bub-below .fin-bubble::before{display:none}
+#fin-pet-root.fin-docked.fin-bub-below .fin-bubble{
+  left:0;right:auto;bottom:auto;top:calc(var(--fin-avatar-size) + 10px);
+  max-width:min(250px,calc(100vw - 24px));border-radius:6px 22px 22px 22px;transform-origin:top left;
+}
+
+/* ---------- the dashboard's message, spoken by Fin (see fin-dock.js) ---------- */
+#month-snapshot.fin-says .snap-say{opacity:0;pointer-events:none}   /* keeps its place in the layout and stays readable by screen readers */
+#fin-pet-root .fin-hero-bub{
+  position:absolute;z-index:2;right:0;bottom:calc(var(--fin-avatar-size) + 12px);
+  width:max-content;max-width:min(250px,64vw);padding:12px 14px;
+  background:var(--hb-bg,var(--surface));border:2px solid var(--hb-line,var(--border2));border-radius:20px 20px 6px 20px;
+  color:var(--text);font-size:13px;line-height:1.45;box-shadow:0 8px 18px -10px rgba(0,0,0,.4);
+  opacity:0;visibility:hidden;pointer-events:none;transform-origin:bottom right;
+  transition:opacity .25s ease,visibility 0s linear .25s;
+}
+#fin-pet-root .fin-hero-bub.show{opacity:1;visibility:visible;pointer-events:auto;cursor:pointer;transition:opacity .25s ease}
+#fin-pet-root .fin-hero-bub::before{   /* tail pointing down at Fin */
+  content:'';position:absolute;right:22px;bottom:-8px;width:13px;height:13px;background:var(--hb-bg,var(--surface));
+  border:0;border-right:2px solid var(--hb-line,var(--border2));border-bottom:2px solid var(--hb-line,var(--border2));
+  border-radius:0 0 4px 0;transform:rotate(45deg);
+}
+#fin-pet-root.fin-bub-flip .fin-hero-bub{right:auto;left:0;bottom:auto;top:calc(var(--fin-avatar-size) + 12px);border-radius:6px 20px 20px 20px;transform-origin:top left}
+#fin-pet-root.fin-bub-flip .fin-hero-bub::before{right:auto;left:22px;bottom:auto;top:-8px;border:0;border-left:2px solid var(--hb-line,var(--border2));border-top:2px solid var(--hb-line,var(--border2));border-radius:4px 0 0 0}
+/* docked: identical to the hero message it replaces (same size, same tail pointing at Fin) */
+#fin-pet-root.fin-docked .fin-hero-bub{
+  left:var(--hb-left,0);bottom:var(--hb-bottom,0);right:auto;top:auto;width:var(--hb-w,auto);max-width:none;
+  padding:14px 18px;font-size:15px;line-height:1.4;border-radius:26px;pointer-events:none;cursor:default;transform-origin:left bottom;
+}
+#fin-pet-root.fin-docked .fin-hero-bub::before{
+  left:-10px;right:auto;top:auto;bottom:15px;width:15px;height:15px;border:0;
+  border-left:2px solid var(--hb-line,var(--border2));border-bottom:2px solid var(--hb-line,var(--border2));border-radius:0 0 0 4px;
+}
+#fin-pet-root.fin-minimized .fin-hero-bub,#fin-pet-root.fin-touring .fin-hero-bub,#fin-pet-root.fin-hidden .fin-hero-bub{display:none}
+@media(prefers-reduced-motion:reduce){#fin-pet-root .fin-hero-bub{transition:none}}
 
 /* ---------- fin-ambient: Fin stays out of the way on the opening screens ---------- */
 body.fin-covered #fin-pet-root{opacity:0 !important;visibility:hidden !important;pointer-events:none !important}
