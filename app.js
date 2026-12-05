@@ -300,6 +300,19 @@ function normalizeState(raw){
     });
   });
   out.nextId=maxId;
+  // PATCH v3: explicitly preserve streak data through normalization.
+  // Object.assign(def, s) copies streak shallowly but defaultState() has no streak key,
+  // so a missing streak in raw would leave out.streak undefined — streak.js then calls
+  // bootstrap() against whatever expenses/income survived, which may be empty after a bad merge.
+  if(s.streak&&typeof s.streak==='object'){
+    out.streak=Object.assign({},s.streak);
+    if(!Array.isArray(out.streak.days))out.streak.days=[];
+    if(!out.streak.badges||typeof out.streak.badges!=='object')out.streak.badges={};
+    if(!out.streak.frozen||typeof out.streak.frozen!=='object')out.streak.frozen={};
+    if(typeof out.streak.freezes!=='number'||out.streak.freezes<0)out.streak.freezes=0;
+    if(typeof out.streak.total!=='number')out.streak.total=out.streak.days.length;
+    if(typeof out.streak.best!=='number')out.streak.best=0;
+  }
   return out;
 }
 function replaceState(raw){
@@ -432,6 +445,19 @@ async function pushToCloud(force){
   // Never overwrite the cloud copy before we've compared with it (first sync failed/offline): that could
   // replace newer data from another device with this device's stale copy. It is retried by pullCloudIfNewer().
   if(force!==true&&stateLoadedForUid!==cloudUser.uid){cloudPushPending=true;return;}
+  // PATCH v3 SAFETY: never push a blank/default state over real cloud data.
+  // A cleared localStorage or new device would otherwise silently erase everything.
+  const _hasRealData=!!state.username||
+    (state.income&&state.income.length>0)||
+    (state.expenses&&state.expenses.length>0)||
+    (state.wallets||[]).some(w=>w.balance>0)||
+    (state.goals&&state.goals.length>0)||
+    (state.streak&&state.streak.days&&state.streak.days.length>0);
+  if(!_hasRealData&&force!==true){
+    console.warn('[FINUITY] pushToCloud blocked: local state appears empty. Waiting for cloud sync to complete before writing.');
+    cloudPushPending=true;
+    return;
+  }
   cloudPushPending=false;cloudPushing=true;
   setCloudSpinner(true);
   try{
@@ -485,9 +511,23 @@ async function _loadStateForUser(user){
         if(linked){
           // Already connected to this account before: no question needed.
           // Cloud newer (edited on another device) -> take it; otherwise keep this device's copy.
-          useRemote=remoteAt>linked.at;
+          // PATCH v3: also take cloud if it has significantly more data (guards against blank-local overwrite after cache clear)
+          const remoteData=remote||{};
+          const remoteEntries=((remoteData.income||[]).length)+((remoteData.expenses||[]).length)+((remoteData.streak&&remoteData.streak.days&&remoteData.streak.days.length)||0);
+          const localEntries=((state.income||[]).length)+((state.expenses||[]).length)+((state.streak&&state.streak.days&&state.streak.days.length)||0);
+          const cloudHasSignificantlyMore=remoteEntries>localEntries+5;
+          useRemote=remoteAt>linked.at||cloudHasSignificantlyMore;
         }else{
-          useRemote=await showMergeChoice(remote,doc.data().updatedAt);
+          // No prior link on this device: cloud is authoritative unless local has MORE data than remote.
+          // This prevents a fresh/cleared device from silently overwriting real cloud data.
+          const remoteData=remote||{};
+          const remoteEntries=((remoteData.income||[]).length)+((remoteData.expenses||[]).length);
+          const localEntries=((state.income||[]).length)+((state.expenses||[]).length);
+          if(remoteEntries>=localEntries){
+            useRemote=true;
+          }else{
+            useRemote=await showMergeChoice(remote,doc.data().updatedAt);
+          }
         }
       }
       if(useRemote){
@@ -1011,7 +1051,7 @@ function renderDash(){
   const _elapsed=now.getDate()/new Date(curYear,now.getMonth()+1,0).getDate();
   const _tl=(function(){try{return (localStorage.getItem('finLang')||'')==='tl';}catch(e){return false;}})();
   let _say,_tone;
-  if(curInc<=0){_tone='idle';_say=_tl?'I-add mo muna ang kita mo para makita natin kung ano ang natitira.':"Add your income and I'll show what's left this month.";}
+  if(curInc<=0){_tone='idle';_say=(state.income.length===0&&state.expenses.length===0)?(_tl?'Uy, tara! Simulan natin sa unang kita o gastos mo. Tutulungan kitang gumawa ng mas malinaw na plan—walang judgment.':"Hey, let's start small. Log your first income or expense, and I'll help you make sense of your money—no judgment."):(_tl?'I-add mo muna ang kita mo para makita natin kung ano ang natitira.':"Add your income so we can work out what is available to you this month.");}
   else if(curRem<0){_tone='over';_say=_tl?`${_m(Math.abs(curRem))} na ang lampas mo ngayong buwan. Tingnan natin kung ano ang puwedeng bawasan.`:`You're ${_m(Math.abs(curRem))} over this month. Let's look at what to trim first.`;}
   else if(curRem<curInc*0.1){_tone='tight';_say=_tl?`${_m(curRem)} na lang at ${_daysLeft} araw pa. Mga kailangan lang muna.`:`Only ${_m(curRem)} left with ${_daysLeft} day${_daysLeft===1?'':'s'} to go. Essentials only for now.`;}
   else if(curExp/curInc>_elapsed+0.15){_tone='watch';_say=_tl?'Mas mabilis ang gastos mo kaysa sa takbo ng buwan. Dahan-dahan muna.':"You're spending faster than the month is moving. Ease off a little.";}
@@ -1766,6 +1806,25 @@ function walSave(){
   }
   w.limit=limit;
   if(changed){w.balance=newBal;w.updated=today();}
+  // PATCH v3: balance-update mode also exposes the interest controls — persist them here too.
+  // Previously this branch saved the balance but silently discarded any rate edits.
+  if(WD.mode==='bal'){
+    const rateInput=document.getElementById('wal-rate');
+    const freqInput=document.getElementById('wal-freq');
+    const rawRate=rateInput?rateInput.value.trim():'';
+    const parsedRate=rawRate===''?0:Number(rawRate);
+    if(!Number.isFinite(parsedRate)||parsedRate<0||parsedRate>1000)return err('Enter a valid annual interest rate between 0 and 1000%.');
+    const nextRate=Math.round(parsedRate*100)/100;
+    const nextFreq=nextRate>0&&freqInput?freqInput.value:'none';
+    const allowed=['none','daily','weekly','monthly','quarterly','annual'];
+    if(!allowed.includes(nextFreq))return err('Choose a valid interest frequency.');
+    if(nextRate!==Number(w.interestRate||0)||nextFreq!==(w.interestFreq||'none')){
+      w.interestRate=nextRate;
+      w.interestFreq=nextRate>0?nextFreq:'none';
+      w.lastAccrual=today();
+      if(!w.interestStart)w.interestStart=today();
+    }
+  }
   const balChanged=changed;
   const wasBal=WD.mode==='bal';
   save();closeWalModal();renderAfterWallet();toast(wasBal?w.label+' updated ✓':'Saved ✓');

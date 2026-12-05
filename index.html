@@ -1492,14 +1492,84 @@ setTimeout(function(){document.documentElement.classList.remove('fin-auth-pendin
 <style>
 html.fin-auth-pending body .shell{visibility:hidden!important}
 html.fin-auth-pending #fin-auth-boot{display:flex!important}
-#fin-auth-boot{display:none;position:fixed;inset:0;z-index:20000;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:var(--bg,#f7f5f0);color:var(--text,#222);font-family:var(--font-b,system-ui);text-align:center;padding:24px}
-#fin-auth-boot .fin-auth-mark{font-weight:900;letter-spacing:.08em;font-size:24px}
-#fin-auth-boot .fin-auth-dot{width:22px;height:22px;border:2px solid rgba(120,120,120,.25);border-top-color:var(--accent,#7b9c67);border-radius:50%;animation:finAuthSpin .8s linear infinite}
-@keyframes finAuthSpin{to{transform:rotate(360deg)}}
+#fin-auth-boot{--fb-gold:var(--fin-gold,#f2c230);--fb-hi:#fff1b8;--fb-T:3.5s;display:none;position:fixed;inset:0;z-index:20000;align-items:center;justify-content:center;flex-direction:column;background:var(--bg,#f0f0ed);color:var(--text,#111114);font-family:var(--font-b,system-ui,sans-serif);text-align:center;padding:24px;overflow:hidden}
+body.light #fin-auth-boot{--fb-hi:#c98a06}
+#fin-auth-boot::before{content:'';position:absolute;left:50%;top:50%;width:520px;height:520px;max-width:150vw;transform:translate(-50%,-58%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent,#a8e038) 13%,transparent),transparent);pointer-events:none}
+.fb-stage{position:relative;width:340px;height:150px;margin-bottom:34px;flex:none;transform:scale(1.14)}
+@media (max-width:370px){.fb-stage{transform:scale(.92);margin-bottom:18px}}
+.fb-stage>*{position:absolute;left:calc(50% - 26px);top:84px}
+.fb-floor{left:0!important;top:108px;width:100%;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--muted,#888) 55%,transparent) 22%,color-mix(in srgb,var(--muted,#888) 55%,transparent) 78%,transparent)}
+.fb-coinwrap{width:0;height:0;perspective:600px;perspective-origin:0 4px;animation:fbCoin var(--fb-T) linear infinite}
+.fb-trail{position:absolute;left:-136px;top:0;width:116px;height:8px;border-radius:8px;background:linear-gradient(90deg,transparent,rgba(255,214,90,.55));filter:blur(3px);opacity:0;animation:fbTrail var(--fb-T) ease infinite}
+.fb-cshadow{position:absolute;left:-23px;top:20px;width:46px;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.38),transparent)}
+.fb-coin{position:absolute;left:-20px;top:-16px;width:40px;height:40px;transform-style:preserve-3d;animation:fbSpin var(--fb-T) linear infinite}
+.fb-coin>*{position:absolute;inset:0;border-radius:50%}
+.fb-face{backface-visibility:hidden}
+.fb-face svg{display:block;width:100%;height:100%}
+.fb-fr{transform:translateZ(2.7px)}
+.fb-bk{transform:rotateY(180deg) translateZ(2.7px)}
+.fb-edge{background:#a9700a;transform:translateZ(var(--z))}
+.fb-edge:nth-child(odd){background:#c68a14}
+.fb-lockwrap{width:72px;height:84px;margin:-56px 0 0 -36px;animation:fbLock var(--fb-T) ease-in-out infinite}
+.fb-lockwrap svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.fb-sh{transform-origin:52px 34px;animation:fbShackle var(--fb-T) infinite}
+.fb-kglow{opacity:0;animation:fbKey var(--fb-T) ease infinite}
+.fb-ring{width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:1.5px solid var(--accent,#a8e038);opacity:0;animation:fbRing var(--fb-T) cubic-bezier(.2,.7,.3,1) infinite}
+.fb-sp{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:radial-gradient(circle,#ffd966 0,#f5b81f 52%,rgba(245,184,31,0) 74%);opacity:0;animation:fbSpark var(--fb-T) cubic-bezier(.2,.7,.3,1) var(--d,0s) infinite}
+.fb-bulbwrap{width:56px;height:80px;margin:-54px 0 0 -28px;transform-origin:28px 78px;opacity:0;animation:fbBulb var(--fb-T) cubic-bezier(.22,.8,.25,1) infinite}
+.fb-bulbwrap svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.fb-off{fill:color-mix(in srgb,var(--text,#111) 5%,transparent);stroke:color-mix(in srgb,var(--text,#111) 38%,transparent);stroke-width:2;stroke-linejoin:round}
+.fb-on{fill:url(#fb-glass);stroke:#e2a11a;stroke-width:1.5;stroke-linejoin:round;opacity:0;animation:fbOn var(--fb-T) linear infinite}
+.fb-fil{fill:none;stroke:#8d6a2a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:fbFil var(--fb-T) linear infinite}
+.fb-hl{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;opacity:.5}
+.fb-rays path{fill:none;stroke:var(--fb-gold);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:fbRay var(--fb-T) cubic-bezier(.2,.8,.3,1) infinite}
+.fb-bloom{left:calc(50% + 78px);top:70px;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,226,120,.42),rgba(255,200,70,.14) 50%,rgba(255,200,70,0) 100%);opacity:0;pointer-events:none;animation:fbBloom var(--fb-T) ease infinite}
+.fb-name{margin:0;font-family:var(--font-d,Georgia,serif);font-weight:700;font-size:30px;line-height:1.1;letter-spacing:.2em;padding-left:.2em;color:transparent;-webkit-text-fill-color:transparent;background-color:var(--text,#111114);background-image:linear-gradient(100deg,transparent 0,var(--fb-hi) 50%,transparent 100%);background-size:46% 100%;background-repeat:no-repeat;background-position:200% 0;-webkit-background-clip:text;background-clip:text;animation:fbName 1s .1s cubic-bezier(.16,1,.3,1) both,fbShine var(--fb-T) ease-in-out infinite}
+.fb-sub{margin-top:10px;font-size:13px;letter-spacing:.02em;color:var(--muted,#777);animation:fbSubIn .8s .5s ease both}
+.fb-sub b{display:inline-block;font-weight:700;animation:fbDot 1.2s infinite both}
+.fb-sub b:nth-child(2){animation-delay:.2s}.fb-sub b:nth-child(3){animation-delay:.4s}
+@keyframes fbCoin{0%{transform:translateX(-165px);opacity:0}5%{opacity:1}27%{transform:translateX(-10px);opacity:1}30%,100%{transform:translateX(8px);opacity:0}}
+@keyframes fbSpin{0%{transform:rotateY(0)}28%,100%{transform:rotateY(900deg)}}
+@keyframes fbTrail{0%,3%{opacity:0}9%,21%{opacity:.9}28%,100%{opacity:0}}
+@keyframes fbLock{0%,26%{transform:scale(1);filter:none}30%{transform:scale(1.04,.97)}36%{transform:scale(1);filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent,#a8e038) 65%,transparent))}62%{filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent,#a8e038) 65%,transparent))}70%,100%{transform:scale(1);filter:none}}
+@keyframes fbShackle{0%,30%{transform:translateY(0) rotate(0);animation-timing-function:cubic-bezier(.3,1.5,.5,1)}38%,60%{transform:translateY(-9px) rotate(24deg);animation-timing-function:cubic-bezier(.5,0,.6,1)}67%{transform:translateY(1.5px) rotate(0)}70%,100%{transform:translateY(0) rotate(0)}}
+@keyframes fbKey{0%,18%{opacity:0}30%,58%{opacity:1}68%,100%{opacity:0}}
+@keyframes fbRing{0%,29%{transform:scale(.35);opacity:0}31%{opacity:.5}46%,100%{transform:scale(2.2);opacity:0}}
+@keyframes fbSpark{0%,35%{transform:translate(0,0) scale(.3);opacity:0}38%{opacity:1}50%{transform:translate(var(--mx),var(--my)) scale(1)}62%{transform:translate(var(--ex),var(--ey)) scale(.6);opacity:.9}68%,100%{transform:translate(var(--ex),var(--ey)) scale(0);opacity:0}}
+@keyframes fbBulb{0%,34%{transform:translateX(0) scale(.42);opacity:0}37%{opacity:1}56%{transform:translateX(104px) scale(1)}59%{transform:translateX(104px) scale(1.07)}63%,89%{transform:translateX(104px) scale(1);opacity:1}96%{transform:translateX(104px) scale(.94);opacity:0}100%{transform:translateX(0) scale(.42);opacity:0}}
+@keyframes fbOn{0%,56%{opacity:0}57%{opacity:1}58.5%{opacity:.3}60%{opacity:1}61.2%{opacity:.55}62.6%,88%{opacity:1}94%,100%{opacity:0}}
+@keyframes fbFil{0%,56%{stroke:#8d6a2a}57%,88%{stroke:#fffbe6}94%,100%{stroke:#8d6a2a}}
+@keyframes fbRay{0%,60%{stroke-dashoffset:1;opacity:1}69%,88%{stroke-dashoffset:0;opacity:1}94%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes fbBloom{0%,56%{opacity:0;transform:scale(.55)}66%{opacity:1;transform:scale(1)}88%{opacity:.7}95%,100%{opacity:0}}
+@keyframes fbShine{0%,56%{background-position:200% 0}80%,100%{background-position:-100% 0}}
+@keyframes fbName{from{opacity:0;filter:blur(8px);letter-spacing:.42em}to{opacity:1;filter:blur(0);letter-spacing:.2em}}
+@keyframes fbSubIn{from{opacity:0}to{opacity:1}}
+@keyframes fbDot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+ #fin-auth-boot *{animation:none!important}
+ .fb-coinwrap,.fb-trail,.fb-ring,.fb-sp,.fb-kglow{display:none}
+ .fb-lockwrap{margin-left:-96px}.fb-sh{transform:translateY(-9px) rotate(24deg)}
+ .fb-bulbwrap{opacity:1;transform:translateX(104px)}.fb-on{opacity:1}.fb-fil{stroke:#fffbe6}.fb-rays path{stroke-dashoffset:0}.fb-bloom{opacity:.8}
+ .fb-name{background-image:none}
+}
 </style>
 </head>
 <body>
-<div id="fin-auth-boot" role="status" aria-live="polite"><div class="fin-auth-mark">FINUITY</div><div class="fin-auth-dot" aria-hidden="true"></div><div>Preparing your experience…</div></div>
+<div id="fin-auth-boot" role="status" aria-live="polite" aria-label="Loading Finuity"><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<radialGradient id="fb-face" cx=".32" cy=".26" r=".95"><stop offset="0" stop-color="#fff7cf"/><stop offset=".34" stop-color="#f8d24e"/><stop offset=".74" stop-color="#dc9f16"/><stop offset="1" stop-color="#a86d06"/></radialGradient>
+<linearGradient id="fb-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffeb9a"/><stop offset=".5" stop-color="#d89a14"/><stop offset="1" stop-color="#8f5c05"/></linearGradient>
+<linearGradient id="fb-emb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset="1" stop-color="#e3a91e"/></linearGradient>
+<linearGradient id="fb-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--accent,#a8e038) 26%,#323840)"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--accent,#a8e038) 12%,#1a1e24)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--accent,#a8e038) 7%,#0b0d10)"/></linearGradient><linearGradient id="fb-rimline" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent,#a8e038)"/><stop offset=".45" style="stop-color:color-mix(in srgb,var(--accent,#a8e038) 40%,transparent)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--accent,#a8e038) 8%,transparent)"/></linearGradient>
+<linearGradient id="fb-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b95a3"/><stop offset=".3" stop-color="#f4f7fb"/><stop offset=".6" stop-color="#c3cad4"/><stop offset="1" stop-color="#7d8794"/></linearGradient>
+<radialGradient id="fb-glass" cx=".5" cy=".4" r=".62"><stop offset="0" stop-color="#fffdf0"/><stop offset=".42" stop-color="#ffe680"/><stop offset=".85" stop-color="#f8bd30"/><stop offset="1" stop-color="#e8981a"/></radialGradient>
+<linearGradient id="fb-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf2"/><stop offset=".5" stop-color="#a4adb9"/><stop offset="1" stop-color="#78828f"/></linearGradient>
+</defs></svg><div class="fb-stage" aria-hidden="true"><div class="fb-floor"></div>
+<div class="fb-coinwrap"><div class="fb-trail"></div><div class="fb-cshadow"></div><div class="fb-coin"><i class="fb-edge" style="--z:-2.40px"></i><i class="fb-edge" style="--z:-1.80px"></i><i class="fb-edge" style="--z:-1.20px"></i><i class="fb-edge" style="--z:-0.60px"></i><i class="fb-edge" style="--z:0.00px"></i><i class="fb-edge" style="--z:0.60px"></i><i class="fb-edge" style="--z:1.20px"></i><i class="fb-edge" style="--z:1.80px"></i><i class="fb-edge" style="--z:2.40px"></i><div class="fb-face fb-fr"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19.6" fill="url(#fb-rim)"/><circle cx="20" cy="20" r="16.6" fill="url(#fb-face)"/><circle cx="20" cy="20" r="14.4" fill="none" stroke="#fff3b8" stroke-opacity=".55" stroke-width=".7" transform="translate(.35 .45)"/><circle cx="20" cy="20" r="14.4" fill="none" stroke="#8f5c05" stroke-opacity=".6" stroke-width=".7"/><path d="M14.2 10.6h12.8v3.5h-9.1v3.2h7.1v3.4h-7.1v9.7h-3.7z" fill="#7a4a02" fill-opacity=".55" transform="translate(.7 .9)"/><path d="M14.2 10.6h12.8v3.5h-9.1v3.2h7.1v3.4h-7.1v9.7h-3.7z" fill="url(#fb-emb)"/><path d="M6.4 14.5A15 15 0 0 1 17 5.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/></svg></div><div class="fb-face fb-bk"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19.6" fill="url(#fb-rim)"/><circle cx="20" cy="20" r="16.6" fill="url(#fb-face)"/><circle cx="20" cy="20" r="14.4" fill="none" stroke="#fff3b8" stroke-opacity=".55" stroke-width=".7" transform="translate(.35 .45)"/><circle cx="20" cy="20" r="14.4" fill="none" stroke="#8f5c05" stroke-opacity=".6" stroke-width=".7"/><path d="M14.2 10.6h12.8v3.5h-9.1v3.2h7.1v3.4h-7.1v9.7h-3.7z" fill="#7a4a02" fill-opacity=".55" transform="translate(.7 .9)"/><path d="M14.2 10.6h12.8v3.5h-9.1v3.2h7.1v3.4h-7.1v9.7h-3.7z" fill="url(#fb-emb)"/><path d="M6.4 14.5A15 15 0 0 1 17 5.6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/></svg></div></div></div>
+<div class="fb-sparks"><i class="fb-sp" style="--mx:51px;--my:-47px;--ex:98px;--ey:-32px;--d:0.00s"></i><i class="fb-sp" style="--mx:47px;--my:-47px;--ex:105px;--ey:-23px;--d:0.04s"></i><i class="fb-sp" style="--mx:39px;--my:-36px;--ex:89px;--ey:-20px;--d:0.07s"></i><i class="fb-sp" style="--mx:46px;--my:-22px;--ex:102px;--ey:-3px;--d:0.11s"></i><i class="fb-sp" style="--mx:55px;--my:-20px;--ex:108px;--ey:2px;--d:0.14s"></i><i class="fb-sp" style="--mx:64px;--my:-56px;--ex:119px;--ey:-36px;--d:0.18s"></i><i class="fb-sp" style="--mx:44px;--my:-63px;--ex:93px;--ey:-33px;--d:0.21s"></i><i class="fb-sp" style="--mx:49px;--my:-35px;--ex:94px;--ey:-14px;--d:0.25s"></i><i class="fb-sp" style="--mx:47px;--my:-53px;--ex:106px;--ey:-35px;--d:0.28s"></i><i class="fb-sp" style="--mx:53px;--my:-46px;--ex:110px;--ey:-20px;--d:0.32s"></i><i class="fb-sp" style="--mx:55px;--my:-53px;--ex:103px;--ey:-25px;--d:0.35s"></i><i class="fb-sp" style="--mx:48px;--my:-45px;--ex:96px;--ey:-14px;--d:0.39s"></i><i class="fb-sp" style="--mx:61px;--my:-42px;--ex:111px;--ey:-26px;--d:0.42s"></i><i class="fb-sp" style="--mx:47px;--my:-30px;--ex:101px;--ey:-6px;--d:0.46s"></i></div><div class="fb-bulbwrap"><svg viewBox="0 0 56 80"><g class="fb-rays"><path pathLength="1" d="M28.0 -3.0L28.0 -13.0"/><path pathLength="1" d="M43.5 1.2L48.5 -7.5"/><path pathLength="1" d="M12.5 1.2L7.5 -7.5"/><path pathLength="1" d="M54.8 12.5L63.5 7.5"/><path pathLength="1" d="M1.2 12.5L-7.5 7.5"/><path pathLength="1" d="M59.0 28.0L69.0 28.0"/><path pathLength="1" d="M-3.0 28.0L-13.0 28.0"/></g><path class="fb-off" d="M28 6C16 6 6 15.500 6 28c0 7.500 3.600 13 8 17.500 2.200 2.300 3.500 4.500 3.500 7.500V55h21v-2c0-3 1.300-5.200 3.500-7.500C46.400 41 50 35.500 50 28 50 15.500 40 6 28 6z"/><path class="fb-on" d="M28 6C16 6 6 15.500 6 28c0 7.500 3.600 13 8 17.500 2.200 2.300 3.500 4.500 3.500 7.500V55h21v-2c0-3 1.300-5.200 3.500-7.500C46.400 41 50 35.500 50 28 50 15.500 40 6 28 6z"/><path class="fb-hl" d="M14.500 22C17 14.500 22.500 10.500 29 10.200"/><path class="fb-fil" d="M23.500 55V42L26 35l2 7 2-7 2.500 7V55"/><rect x="19" y="55" width="18" height="5" rx="1.800" fill="url(#fb-metal)"/><rect x="19.500" y="60.500" width="17" height="5" rx="1.800" fill="url(#fb-metal)"/><rect x="20" y="66" width="16" height="5" rx="1.800" fill="url(#fb-metal)"/><path d="M23 71.500h10a5 5 0 0 1-5 5.500 5 5 0 0 1-5-5.500z" fill="#6f7886"/></svg></div>
+
+<div class="fb-lockwrap"><svg viewBox="0 0 72 84"><ellipse cx="36" cy="82" rx="30" ry="3.500" fill="#000" fill-opacity=".22"/><path class="fb-sh" d="M20 36V24a16 16 0 0 1 32 0v12" fill="none" stroke="url(#fb-steel)" stroke-width="7.500" stroke-linecap="round"/><rect x="6" y="32" width="60" height="48" rx="13" fill="url(#fb-body)"/><rect x="6.700" y="32.700" width="58.600" height="46.600" rx="12.300" fill="none" stroke="url(#fb-rimline)" stroke-width="1.400"/><path d="M15 34.200h42" stroke="#fff" stroke-opacity=".38" stroke-width="1.200" stroke-linecap="round"/><circle cx="36" cy="54" r="12" fill="#000" fill-opacity=".34"/><circle cx="36" cy="54" r="12" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1"/><circle cx="36" cy="52.500" r="5.200" fill="#040508"/><rect x="33.800" y="54" width="4.400" height="12" rx="2.200" fill="#040508"/><g class="fb-kglow"><circle cx="36" cy="52.500" r="5.200" fill="#ffd95a"/><rect x="33.800" y="54" width="4.400" height="12" rx="2.200" fill="#ffd95a"/><circle cx="36" cy="54" r="14" fill="#ffd95a" fill-opacity=".25"/></g></svg></div>
+<div class="fb-ring"></div><div class="fb-bloom"></div></div>
+<div class="fb-name">FINUITY</div><div class="fb-sub">Preparing your experience<b>.</b><b>.</b><b>.</b></div></div>
 <script>try{if(localStorage.getItem('mtTheme')!=='dark')document.body.classList.add('light')}catch(e){document.body.classList.add('light')}</script>
 <div class="shell">
 
@@ -1625,7 +1695,7 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div class="pin-title">Welcome to <span style="color:var(--accent)">FINUITY</span></div>
     <div class="pin-sub" style="margin-bottom:22px">Just set a 4-digit PIN for this device</div>
     <div style="text-align:left;width:100%;margin-bottom:14px">
-      <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px">Your Name</label>
+      <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px" for="reg-username">Your Name</label>
       <input type="text" id="reg-username" placeholder="e.g. Juan, Maria..." style="width:100%;padding:11px 14px;font-size:14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);outline:none;font-family:var(--font-b)" oninput="document.getElementById('reg-username').style.borderColor='var(--border2)'" maxlength="24">
     </div>
     <div style="text-align:left;width:100%;margin-bottom:18px">
@@ -1664,7 +1734,7 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div class="pin-title">Set a Recovery Question</div>
     <div class="pin-sub" style="margin-bottom:18px">Guest accounts have no email, so this is the only way back in if you forget your PIN.</div>
     <div style="text-align:left;width:100%;margin-bottom:14px">
-      <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px">Choose a Question</label>
+      <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px" for="secsetup-question">Choose a Question</label>
       <select id="secsetup-question" onchange="document.getElementById('secsetup-custom-wrap').style.display=this.value==='__custom__'?'block':'none'" style="width:100%;padding:11px 14px;font-size:14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);outline:none;font-family:var(--font-b)">
         <option value="What was the name of your first pet?">What was the name of your first pet?</option>
         <option value="What elementary school did you attend?">What elementary school did you attend?</option>
@@ -1676,11 +1746,11 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
       </select>
     </div>
     <div id="secsetup-custom-wrap" style="display:none;text-align:left;width:100%;margin-bottom:14px">
-      <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px">Your Question</label>
+      <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px" for="secsetup-custom-q">Your Question</label>
       <input type="text" id="secsetup-custom-q" placeholder="e.g. What was my first laptop brand?" style="width:100%;padding:11px 14px;font-size:14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);outline:none;font-family:var(--font-b)" maxlength="80">
     </div>
     <div style="text-align:left;width:100%;margin-bottom:8px">
-      <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px">Your Answer</label>
+      <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px" for="secsetup-answer">Your Answer</label>
       <input type="text" id="secsetup-answer" placeholder="Something only you'd know" style="width:100%;padding:11px 14px;font-size:14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);outline:none;font-family:var(--font-b)" maxlength="60">
     </div>
     <div style="font-size:11px;color:var(--muted2);text-align:left;width:100%;margin-bottom:16px">Answers aren't case-sensitive. Pick something memorable - it's stored as a one-way hash, so it can't be read back.</div>
@@ -1702,7 +1772,7 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
       <div class="pin-title">Recover Access</div>
       <div class="pin-sub" id="forgot-question-text" style="margin-bottom:18px">-</div>
       <div style="text-align:left;width:100%;margin-bottom:8px">
-        <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px">Your Answer</label>
+        <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px" for="forgot-answer-input">Your Answer</label>
         <input type="text" id="forgot-answer-input" placeholder="Type your answer" style="width:100%;padding:11px 14px;font-size:14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);outline:none;font-family:var(--font-b)" maxlength="60" onkeydown="if(event.key==='Enter')verifySecurityAnswer()">
       </div>
       <div class="pin-error" id="forgot-error"></div>
@@ -1977,20 +2047,20 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div class="card" data-tour="income-form">
       <div class="card-hd"><div class="card-title">Add Entry</div></div>
       <div class="form-row">
-        <div class="form-group"><label>Month</label>
+        <div class="form-group"><label for="inc-month">Month</label>
         <select id="inc-month"><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select>
         </div>
-        <div class="form-group"><label>Year</label><select id="inc-year"></select></div>
+        <div class="form-group"><label for="inc-year">Year</label><select id="inc-year"></select></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Type</label>
+        <div class="form-group"><label for="inc-type">Type</label>
           <select id="inc-type"><option>Salary</option><option>Bonus</option><option>Loan Repayment</option><option>Other</option></select>
         </div>
-        <div class="form-group"><label>Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="inc-amount" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="form-group"><label for="inc-amount">Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="inc-amount" placeholder="0.00" min="0" step="0.01"></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Deposit to Wallet</label><select id="inc-wallet"></select></div>
-        <div class="form-group"><label>Note (optional)</label><input type="text" id="inc-note" placeholder="e.g. from employer, freelance..."></div>
+        <div class="form-group"><label for="inc-wallet">Deposit to Wallet</label><select id="inc-wallet"></select></div>
+        <div class="form-group"><label for="inc-note">Note (optional)</label><input type="text" id="inc-note" placeholder="e.g. from employer, freelance..."></div>
       </div>
       <button class="btn btn-primary" onclick="addIncome()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2052,29 +2122,29 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
       <input type="file" id="receipt-file" accept="image/*" style="display:none" onchange="scanReceiptFile(this)">
       <div id="receipt-banner" style="display:none;font-size:12px;color:var(--muted);line-height:1.55;margin-bottom:12px;padding:10px 12px;background:var(--accent-bg);border:1px solid rgba(var(--accent-rgb),.18);border-radius:var(--r-xs)"></div>
       <div class="form-row">
-        <div class="form-group"><label>Description</label><input type="text" id="exp-desc" placeholder="e.g. Jollibee, Grab, Shopee..."></div>
-        <div class="form-group"><label>Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="exp-amount" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="form-group"><label for="exp-desc">Description</label><input type="text" id="exp-desc" placeholder="e.g. Jollibee, Grab, Shopee..."></div>
+        <div class="form-group"><label for="exp-amount">Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="exp-amount" placeholder="0.00" min="0" step="0.01"></div>
       </div>
       <div class="form-row-3">
-        <div class="form-group"><label>Category</label>
+        <div class="form-group"><label for="exp-cat">Category</label>
           <select id="exp-cat" onchange="onExpCatChange()"><option value="food">Food</option><option value="transport">Transport</option><option value="shopping">Shopping</option><option value="utilities">Utilities</option><option value="health">Health</option><option value="entertainment">Entertainment</option><option value="loan-payment">Loan Payment</option><option value="other-exp">Other</option></select>
         </div>
-        <div class="form-group"><label>Source (wallet)</label>
+        <div class="form-group"><label for="exp-source">Source (wallet)</label>
           <select id="exp-source"></select>
         </div>
-        <div class="form-group"><label>Date</label><input type="date" id="exp-date"></div>
+        <div class="form-group"><label for="exp-date">Date</label><input type="date" id="exp-date"></div>
       </div>
       <div class="form-group" id="loan-select-group" style="display:none">
-        <label>Which Loan? (I Owe)</label>
+        <label for="exp-loan-id">Which Loan? (I Owe)</label>
         <select id="exp-loan-id"></select>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Note (optional)</label><input type="text" id="exp-note" placeholder="e.g. went to SM, work lunch..."></div>
+        <div class="form-group"><label for="exp-note">Note (optional)</label><input type="text" id="exp-note" placeholder="e.g. went to SM, work lunch..."></div>
         <div class="form-group" style="display:flex;flex-direction:column;justify-content:flex-end">
           <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;font-weight:500">Options</label>
           <div style="display:flex;align-items:center;gap:9px;cursor:pointer;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-sm)" onclick="document.getElementById('exp-recurring').click()">
             <span class="cbox-wrap" style="margin-top:0">
-              <input type="checkbox" id="exp-recurring" onclick="event.stopPropagation()">
+              <input type="checkbox" id="exp-recurring" aria-label="Recurring monthly" onclick="event.stopPropagation()">
               <span class="cbox-box"><svg viewBox="0 0 16 16"><path d="M3.5 8.3L6.3 11.2L12.5 4.5"/></svg></span>
             </span>
             <span style="font-size:13px;color:var(--text);cursor:pointer;user-select:none">↺ Recurring monthly</span>
@@ -2138,26 +2208,26 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div class="card" data-tour="loan-form">
       <div class="card-hd"><div class="card-title">Add Loan</div></div>
       <div class="form-row">
-        <div class="form-group"><label>Person</label><input type="text" id="loan-name" placeholder="Name"></div>
-        <div class="form-group"><label>Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="loan-amount" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="form-group"><label for="loan-name">Person</label><input type="text" id="loan-name" placeholder="Name"></div>
+        <div class="form-group"><label for="loan-amount">Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="loan-amount" placeholder="0.00" min="0" step="0.01"></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Type</label>
+        <div class="form-group"><label for="loan-type">Type</label>
           <select id="loan-type" onchange="onLoanTypeChange()"><option value="payable">I owe them</option><option value="receivable">They owe me</option></select>
         </div>
-        <div class="form-group"><label>Due Date (optional)</label><input type="date" id="loan-due"></div>
+        <div class="form-group"><label for="loan-due">Due Date (optional)</label><input type="date" id="loan-due"></div>
       </div>
       <div class="form-group" id="loan-wallet-group" style="display:none">
-        <label>Where's the money coming from?</label>
+        <label for="loan-wallet">Where's the money coming from?</label>
         <select id="loan-wallet"><option value=""> - Not tracked in a wallet - </option></select>
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label>Interest Rate % <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+          <label for="loan-rate">Interest Rate % <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
           <input type="number" id="loan-rate" placeholder="0" min="0" max="1000" step="0.01" inputmode="decimal">
         </div>
         <div class="form-group">
-          <label>Applied</label>
+          <label for="loan-freq">Applied</label>
           <select id="loan-freq">
             <option value="none">No interest</option>
             <option value="daily">Daily</option>
@@ -2169,7 +2239,7 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
           </select>
         </div>
       </div>
-      <div class="form-group"><label>Note (optional)</label><input type="text" id="loan-note" placeholder="What's it for?"></div>
+      <div class="form-group"><label for="loan-note">Note (optional)</label><input type="text" id="loan-note" placeholder="What's it for?"></div>
       <button class="btn btn-primary" onclick="addLoan()">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Add Loan
@@ -2196,7 +2266,7 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div class="card" data-tour="budget-card">
       <div class="card-hd"><div class="card-title">Monthly Spend Limit</div></div>
       <div class="form-row">
-        <div class="form-group"><label>Budget Limit (<span class="cur-sym">₱</span> / month)</label><input type="number" id="budget-input" placeholder="e.g. 15000" min="0"></div>
+        <div class="form-group"><label for="budget-input">Budget Limit (<span class="cur-sym">₱</span> / month)</label><input type="number" id="budget-input" placeholder="e.g. 15000" min="0"></div>
         <div class="form-group" style="display:flex;align-items:flex-end">
           <button class="btn btn-primary" style="width:100%" onclick="saveBudget()">Save Budget</button>
         </div>
@@ -2208,12 +2278,12 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div class="card">
       <div class="card-hd"><div class="card-title">Add Savings Goal</div></div>
       <div class="form-row">
-        <div class="form-group"><label>Goal Name</label><input type="text" id="goal-name" placeholder="e.g. New Laptop, Emergency Fund..."></div>
-        <div class="form-group"><label>Target Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="goal-target" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="form-group"><label for="goal-name">Goal Name</label><input type="text" id="goal-name" placeholder="e.g. New Laptop, Emergency Fund..."></div>
+        <div class="form-group"><label for="goal-target">Target Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="goal-target" placeholder="0.00" min="0" step="0.01"></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>Amount Saved So Far (<span class="cur-sym">₱</span>)</label><input type="number" id="goal-saved" placeholder="0.00" min="0" step="0.01"></div>
-        <div class="form-group"><label>Note (optional)</label><input type="text" id="goal-note" placeholder="Why this goal?"></div>
+        <div class="form-group"><label for="goal-saved">Amount Saved So Far (<span class="cur-sym">₱</span>)</label><input type="number" id="goal-saved" placeholder="0.00" min="0" step="0.01"></div>
+        <div class="form-group"><label for="goal-note">Note (optional)</label><input type="text" id="goal-note" placeholder="Why this goal?"></div>
       </div>
       <button class="btn btn-primary" style="width:100%;padding:13px 20px;font-size:15px;margin-top:4px" onclick="addGoal()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2441,7 +2511,7 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
         <div class="card-title" style="margin-bottom:14px">Recovery Question</div>
         <div style="font-size:12px;color:var(--muted);margin-bottom:16px">Used only if you forget your PIN. Your answer is stored as a one-way hash, not as plain text.</div>
         <div style="text-align:left;width:100%;margin-bottom:14px">
-          <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px">Choose a Question</label>
+          <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px" for="secq-modal-question">Choose a Question</label>
           <select id="secq-modal-question" onchange="document.getElementById('secq-modal-custom-wrap').style.display=this.value==='__custom__'?'block':'none'" style="width:100%;padding:11px 14px;font-size:14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);outline:none;font-family:var(--font-b)">
             <option value="What was the name of your first pet?">What was the name of your first pet?</option>
             <option value="What elementary school did you attend?">What elementary school did you attend?</option>
@@ -2453,11 +2523,11 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
           </select>
         </div>
         <div id="secq-modal-custom-wrap" style="display:none;text-align:left;width:100%;margin-bottom:14px">
-          <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px">Your Question</label>
+          <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px" for="secq-modal-custom-q">Your Question</label>
           <input type="text" id="secq-modal-custom-q" placeholder="e.g. What was my first laptop brand?" style="width:100%;padding:11px 14px;font-size:14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);outline:none;font-family:var(--font-b)" maxlength="80">
         </div>
         <div style="text-align:left;width:100%;margin-bottom:8px">
-          <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px">Your Answer</label>
+          <label style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:500;display:block;margin-bottom:6px" for="secq-modal-answer">Your Answer</label>
           <input type="text" id="secq-modal-answer" placeholder="Something only you'd know" style="width:100%;padding:11px 14px;font-size:14px;border-radius:10px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);outline:none;font-family:var(--font-b)" maxlength="60">
         </div>
         <div class="pin-error" id="secq-modal-error" style="margin-bottom:6px"></div>
@@ -2484,7 +2554,7 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
           </div>
           <div class="exp-info"><div class="etitle">Financial Report</div><div class="esub">Formal print-ready HTML report</div></div>
         </div>
-        <div class="form-group"><label>Period</label>
+        <div class="form-group"><label for="report-month">Period</label>
           <select id="report-month">
             <option value="all">All Time - Full Report</option>
             
@@ -2624,26 +2694,26 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div class="card-title" style="margin-bottom:16px">Edit Loan</div>
     <input type="hidden" id="edit-loan-id">
     <div class="form-row">
-      <div class="form-group"><label>Person</label><input type="text" id="edit-loan-name" placeholder="Name"></div>
-      <div class="form-group"><label>Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="edit-loan-amount" placeholder="0.00" min="0" step="0.01"></div>
+      <div class="form-group"><label for="edit-loan-name">Person</label><input type="text" id="edit-loan-name" placeholder="Name"></div>
+      <div class="form-group"><label for="edit-loan-amount">Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="edit-loan-amount" placeholder="0.00" min="0" step="0.01"></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Type</label>
+      <div class="form-group"><label for="edit-loan-type">Type</label>
         <select id="edit-loan-type" onchange="onEditLoanTypeChange()"><option value="payable">I owe them</option><option value="receivable">They owe me</option></select>
       </div>
-      <div class="form-group"><label>Due Date (optional)</label><input type="date" id="edit-loan-due"></div>
+      <div class="form-group"><label for="edit-loan-due">Due Date (optional)</label><input type="date" id="edit-loan-due"></div>
     </div>
     <div class="form-group" id="edit-loan-wallet-group" style="display:none">
-      <label>Where's the money coming from?</label>
+      <label for="edit-loan-wallet">Where's the money coming from?</label>
       <select id="edit-loan-wallet"><option value=""> - Not tracked in a wallet - </option></select>
     </div>
     <div class="form-row">
         <div class="form-group">
-          <label>Interest Rate %</label>
+          <label for="edit-loan-rate">Interest Rate %</label>
           <input type="number" id="edit-loan-rate" placeholder="0" min="0" max="1000" step="0.01" inputmode="decimal">
         </div>
         <div class="form-group">
-          <label>Applied</label>
+          <label for="edit-loan-freq">Applied</label>
           <select id="edit-loan-freq">
             <option value="none">No interest</option>
             <option value="daily">Daily</option>
@@ -2655,7 +2725,7 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
           </select>
         </div>
       </div>
-      <div class="form-group"><label>Note (optional)</label><input type="text" id="edit-loan-note" placeholder="What's it for?"></div>
+      <div class="form-group"><label for="edit-loan-note">Note (optional)</label><input type="text" id="edit-loan-note" placeholder="What's it for?"></div>
     <div style="display:flex;gap:10px;margin-top:6px">
       <button class="btn btn-ghost" style="flex:1" onclick="closeEditLoan()">Cancel</button>
       <button class="btn btn-primary" style="flex:1" onclick="saveEditLoan()">Save Changes</button>
@@ -2669,10 +2739,10 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div class="card-title" style="margin-bottom:6px">Settle Loan</div>
     <div id="settle-loan-label" style="font-size:13px;color:var(--muted);margin-bottom:16px"></div>
     <input type="hidden" id="settle-loan-id">
-    <div class="form-group"><label>Wallet</label><select id="settle-loan-wallet"></select></div>
+    <div class="form-group"><label for="settle-loan-wallet">Wallet</label><select id="settle-loan-wallet"></select></div>
     <div class="form-row">
-      <div class="form-group"><label>Date</label><input type="date" id="settle-loan-date"></div>
-      <div class="form-group"><label>Note (optional)</label><input type="text" id="settle-loan-note" placeholder="e.g. Paid via GCash"></div>
+      <div class="form-group"><label for="settle-loan-date">Date</label><input type="date" id="settle-loan-date"></div>
+      <div class="form-group"><label for="settle-loan-note">Note (optional)</label><input type="text" id="settle-loan-note" placeholder="e.g. Paid via GCash"></div>
     </div>
     <div style="display:flex;gap:10px;margin-top:6px">
       <button class="btn btn-ghost" style="flex:1" onclick="closeSettleLoan()">Cancel</button>
@@ -2687,20 +2757,20 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div class="card-title" style="margin-bottom:16px">Edit Income Entry</div>
     <input type="hidden" id="edit-inc-id">
     <div class="form-row">
-      <div class="form-group"><label>Month</label>
+      <div class="form-group"><label for="edit-inc-month">Month</label>
         <select id="edit-inc-month"><option>January</option><option>February</option><option>March</option><option>April</option><option>May</option><option>June</option><option>July</option><option>August</option><option>September</option><option>October</option><option>November</option><option>December</option></select>
       </div>
-      <div class="form-group"><label>Year</label><select id="edit-inc-year"></select></div>
+      <div class="form-group"><label for="edit-inc-year">Year</label><select id="edit-inc-year"></select></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Type</label>
+      <div class="form-group"><label for="edit-inc-type">Type</label>
         <select id="edit-inc-type"><option>Salary</option><option>Bonus</option><option>Loan Repayment</option><option>Other</option></select>
       </div>
-      <div class="form-group"><label>Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="edit-inc-amount" placeholder="0.00" min="0" step="0.01"></div>
+      <div class="form-group"><label for="edit-inc-amount">Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="edit-inc-amount" placeholder="0.00" min="0" step="0.01"></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Deposit to Wallet</label><select id="edit-inc-wallet"></select></div>
-      <div class="form-group"><label>Note (optional)</label><input type="text" id="edit-inc-note" placeholder="Note"></div>
+      <div class="form-group"><label for="edit-inc-wallet">Deposit to Wallet</label><select id="edit-inc-wallet"></select></div>
+      <div class="form-group"><label for="edit-inc-note">Note (optional)</label><input type="text" id="edit-inc-note" placeholder="Note"></div>
     </div>
     <div style="display:flex;gap:10px;margin-top:6px">
       <button class="btn btn-ghost" style="flex:1" onclick="closeEditIncome()">Cancel</button>
@@ -2715,18 +2785,18 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
     <div class="card-title" style="margin-bottom:16px">Edit Expense</div>
     <input type="hidden" id="edit-exp-id">
     <div class="form-row">
-      <div class="form-group"><label>Description</label><input type="text" id="edit-exp-desc" placeholder="Description"></div>
-      <div class="form-group"><label>Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="edit-exp-amount" placeholder="0.00" min="0" step="0.01"></div>
+      <div class="form-group"><label for="edit-exp-desc">Description</label><input type="text" id="edit-exp-desc" placeholder="Description"></div>
+      <div class="form-group"><label for="edit-exp-amount">Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="edit-exp-amount" placeholder="0.00" min="0" step="0.01"></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Category</label>
+      <div class="form-group"><label for="edit-exp-cat">Category</label>
         <select id="edit-exp-cat"><option value="food">Food</option><option value="transport">Transport</option><option value="shopping">Shopping</option><option value="utilities">Utilities</option><option value="health">Health</option><option value="entertainment">Entertainment</option><option value="loan-payment">Loan Payment</option><option value="other-exp">Other</option></select>
       </div>
-      <div class="form-group"><label>Source (wallet)</label><select id="edit-exp-source"></select></div>
+      <div class="form-group"><label for="edit-exp-source">Source (wallet)</label><select id="edit-exp-source"></select></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Date</label><input type="date" id="edit-exp-date"></div>
-      <div class="form-group"><label>Note (optional)</label><input type="text" id="edit-exp-note" placeholder="Note"></div>
+      <div class="form-group"><label for="edit-exp-date">Date</label><input type="date" id="edit-exp-date"></div>
+      <div class="form-group"><label for="edit-exp-note">Note (optional)</label><input type="text" id="edit-exp-note" placeholder="Note"></div>
     </div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:14px">Wallet balances are adjusted automatically. Loan-payment linking isn't re-calculated on edit.</div>
     <div style="display:flex;gap:10px">
@@ -2741,12 +2811,12 @@ html.fin-auth-pending #fin-auth-boot{display:flex!important}
   <div style="background:var(--surface);border:1px solid var(--border2);border-radius:18px;padding:24px 22px;max-width:360px;width:100%;box-shadow:var(--shadow-lg)">
     <div class="card-title" style="margin-bottom:16px">Edit Goal</div>
     <input type="hidden" id="edit-goal-id">
-    <div class="form-group"><label>Goal Name</label><input type="text" id="edit-goal-name" placeholder="Goal name"></div>
+    <div class="form-group"><label for="edit-goal-name">Goal Name</label><input type="text" id="edit-goal-name" placeholder="Goal name"></div>
     <div class="form-row">
-      <div class="form-group"><label>Target Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="edit-goal-target" placeholder="0.00" min="0" step="0.01"></div>
-      <div class="form-group"><label>Amount Saved (<span class="cur-sym">₱</span>)</label><input type="number" id="edit-goal-saved" placeholder="0.00" min="0" step="0.01"></div>
+      <div class="form-group"><label for="edit-goal-target">Target Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="edit-goal-target" placeholder="0.00" min="0" step="0.01"></div>
+      <div class="form-group"><label for="edit-goal-saved">Amount Saved (<span class="cur-sym">₱</span>)</label><input type="number" id="edit-goal-saved" placeholder="0.00" min="0" step="0.01"></div>
     </div>
-    <div class="form-group"><label>Note (optional)</label><input type="text" id="edit-goal-note" placeholder="Note"></div>
+    <div class="form-group"><label for="edit-goal-note">Note (optional)</label><input type="text" id="edit-goal-note" placeholder="Note"></div>
     <div style="display:flex;gap:10px;margin-top:6px">
       <button class="btn btn-ghost" style="flex:1" onclick="closeEditGoal()">Cancel</button>
       <button class="btn btn-primary" style="flex:1" onclick="saveEditGoal()">Save Changes</button>
@@ -3194,6 +3264,7 @@ window.finGuessCat=guessCat;   // lets the receipt scanner reuse the keyword cat
 <script defer src="scan.js"></script>
 <script defer src="vip.js"></script>
 <script defer src="vip-academy.js"></script>
+<script defer src="finuity-update.js"></script>
 <script>
 (function(){
 var W=window,L=function(k,v){try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -3307,7 +3378,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       <div class="wal-sec" id="wal-sec-limit" style="display:none"><label for="wal-limit">Credit limit</label><input type="number" id="wal-limit" min="0" step="0.01" inputmode="decimal" placeholder="0.00" oninput="walSync()" onkeydown="if(event.key==='Enter')walSave()"></div>
     </div>
     <div class="wal-sec" id="wal-sec-color"><label>Card color</label><div id="wal-colors" class="wal-swatches"></div></div>
-    <div class="wal-sec" id="wal-sec-logo"><label>Logo <span>(optional, shows in the round badge)</span></label>
+    <div class="wal-sec" id="wal-sec-logo"><label for="wal-file">Logo <span>(optional, shows in the round badge)</span></label>
       <div class="wal-logo-row"><button type="button" class="wal-ghost" onclick="document.getElementById('wal-file').click()">Upload image</button><button type="button" class="wal-ghost" id="wal-logo-rm" onclick="walLogoRemove()" style="display:none">Remove image</button><input type="file" id="wal-file" accept="image/*" style="display:none" onchange="walLogoPick(this)"></div>
     </div>
     <div class="wal-sec" id="wal-sec-interest">

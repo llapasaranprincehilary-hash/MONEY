@@ -342,3 +342,13 @@ After the quiz it turns into the smaller "For you today" lesson card. Side-by-si
 - Six buttons used fixed dark text on the accent colour; they now use `--on-accent`, so they stay readable on any accent.
 - Bottom sheet height uses `100dvh` so it is not cut off by mobile browser bars.
 - sw.js cache bumped to v91.
+
+### v15 FINAL: merge of v14 (data safety + update pack) and the v15 loader, plus audit fixes
+- Base is v14 (cloud-sync safety patches in `app.js`, interest calculator, PIN/login art) with the v15 loading screen merged in. Old loader CSS was removed from `hero-scene.css` so no stray progress bar renders under the new animation.
+- **Interest calculator:** the default loan result showed "undefined" as its headline; loan payments used `(1+r)^(1/n)-1` instead of the standard `r/n` (understated payments, inconsistent with Savings/Investment); investments with a ₱0 start were rejected even with a recurring contribution. All three fixed and checked against independently computed values.
+- **Security:** `showActionScene` built HTML from the download filename (script injection); now escaped.
+- **Dialog behaviour:** Escape no longer unlocks page scroll under other dialogs; scroll-lock is restored to its previous value; focus is trapped inside the calculator and returned to the opener; button group no longer uses `role=tablist`; the observer is frame-throttled and re-mounts the launch button if the Learn page is rebuilt.
+- **Missing CSS added** (the update pack shipped markup with no styles): login layout (compact art on phones so Login/Sign Up stay on screen, two columns on desktop), sign-out/download overlay (previously always visible as raw text), payment-method chips, tap feedback.
+- **Accessibility:** 63 form `<label>`s now point to their fields (`for=`), so screen readers announce them and tapping a label focuses the field; recurring-expense checkbox has an `aria-label`.
+- Calculator result card is sticky so the answer stays visible while editing on phones.
+- sw.js cache v96.
