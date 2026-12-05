@@ -351,4 +351,16 @@ After the quiz it turns into the smaller "For you today" lesson card. Side-by-si
 - **Missing CSS added** (the update pack shipped markup with no styles): login layout (compact art on phones so Login/Sign Up stay on screen, two columns on desktop), sign-out/download overlay (previously always visible as raw text), payment-method chips, tap feedback.
 - **Accessibility:** 63 form `<label>`s now point to their fields (`for=`), so screen readers announce them and tapping a label focuses the field; recurring-expense checkbox has an `aria-label`.
 - Calculator result card is sticky so the answer stays visible while editing on phones.
-- sw.js cache v96.
+- sw.js cache v97.
+
+### Allowance Mode removed (it duplicated the normal dashboard as a second "mode")
+- Deleted `allowance.js` / `allowance.css`, the header "Normal mode" pill, the dashboard Allowance card slot, their script/CSS links and service-worker entries (cache v97).
+- `normalizeState` now strips the old `allowance` and `dashboardMode` fields, so existing saves, backups and cloud copies load cleanly with no other data touched (verified).
+- Removed the Allowance dialog from the UX audit and offline checks; updated RELEASE-CHECK.md. The Daily Budget meter and the pocket-money examples in lessons are unrelated and unchanged. (`BUGFIXES-HCI-ALLOWANCE-ACADEMY.md` is kept as history only.)
+
+### One bubble for Fin (docking)
+- **Problem:** Fin had two text boxes. The dashboard message ("You're on pace...") was page content, so when Fin glided to his corner on scroll the words stayed behind alone; and his own bubble opened *below* him when docked, on top of the balance, while the hero message was still showing.
+- **Now one bubble belongs to Fin** (`virtual-pet/fin-dock.js`, `pet.css`): docked, the message sits beside him exactly where the page copy is (measured, pixel-exact); when he glides to his corner it travels with him, stays 7 s, then tucks away (tap to dismiss earlier); back on the card it returns. If Fin says something else (tip, reply, menu) that takes the same spot with the same cream look and the message steps aside, so there is never more than one. A tall menu that would poke off the top opens below him instead.
+- The page's own copy stays in the layout (invisible, still read by screen readers) as the fallback when Fin is minimized, switched off, or the tour is running.
+- Guarded against self-triggering update loops (change-only class edits + discarded self-generated mutation records); reduced-motion users get no hold delay or glide.
+- New test `tests/browser/one_bubble.py` covers all of the above. sw.js cache v98.

@@ -278,12 +278,7 @@ function normalizeState(raw){
   out.loans.forEach(l=>{if(typeof l.name!=='string')l.name=String(l.name==null?'':l.name);});
   out.goals.forEach(g=>{if(typeof g.name!=='string')g.name=String(g.name==null?'':g.name);});
   out.budgetLimit=Math.max(0,Number(out.budgetLimit)||0);
-  if(!out.allowance||typeof out.allowance!=='object')out.allowance={amount:0,startDate:today(),payoutDate:'',label:'Allowance'};
-  out.dashboardMode=(out.dashboardMode==='allowance')?'allowance':'normal';
-  out.allowance.amount=Math.max(0,Number(out.allowance.amount)||0);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(out.allowance.startDate||''))out.allowance.startDate=today();
-  if(typeof out.allowance.payoutDate!=='string')out.allowance.payoutDate='';
-  if(typeof out.allowance.label!=='string')out.allowance.label='Allowance';
+  delete out.allowance;delete out.dashboardMode; // Allowance Mode was removed; drop leftovers from old saves, backups and cloud copies
   // ids must be unique NUMBERS: the UI compares them with === and prints them inside onclick="..."
   let maxId=0;
   const lists=['income','expenses','loans','goals'];
@@ -370,7 +365,6 @@ function defaultState(){
     loans:[],
     goals:[],
     budgetLimit:0,
-    allowance:{amount:0,startDate:today(),payoutDate:'',label:'Allowance'},
     pin:'', // legacy plaintext field - kept only so old backups load; migrated to pinHash on read
     pinHash:'',
     pinSalt:'',
@@ -1225,7 +1219,6 @@ function renderDash(){
     ?recent.map(e=>`<div class="row"><span class="lbl">${esc(e.desc)}${e.note?' <span style="color:var(--muted2);font-size:11px">· '+esc(e.note)+'</span>':''}</span><span class="val an">${fmtBal(e.amount)}</span></div>`).join('')
     :'<div class="empty"><div class="empty-icon"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></div><div class="empty-title">No expenses logged yet</div></div>';
 
-  try{if(window.FinAllowance)FinAllowance.render();}catch(e){}
   // Monthly spend progress
   if(curInc>0||curExp>0){
     const pct=curInc>0?clamp(Math.round((curExp/curInc)*100),0,100):100;

@@ -1968,7 +1968,6 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
       <span class="tb-sep"></span><span class="tb-date" id="topbar-date"></span>
     </div>
     <div class="tb-right">
-      <button type="button" id="mode-switch" class="mode-switch" onclick="FinAllowance.toggleMode()" aria-label="Switch dashboard mode"><span class="mode-switch-icon">◉</span><span id="mode-switch-label">Normal mode</span></button>
       <button type="button" id="guest-pill" class="guest-pill" onclick="openGuestSheet()" aria-label="Guest account is not backed up. Tap for details." style="display:none"><span class="gp-dot"></span>Not backed up</button>
       <button type="button" id="tb-streak" class="tb-streak" onclick="FinStreak&&FinStreak.openFromAnywhere()" data-tour="top-streak" title="Your streak and badges" aria-label="Your streak and badges"><span class="tb-streak-i"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg></span><b>0</b></button>
     </div>
@@ -1987,7 +1986,6 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
     <div class="dash-flow">
       <!-- 1. THE ANSWER: how am I doing this month (Fin lives here) -->
       <div class="snapshot-card" id="month-snapshot"></div>
-      <div id="allowance-card"></div>
 
       <!-- 1b. Pay bills first; the rest is yours -->
       <div id="dash-bills"></div>
@@ -2674,7 +2672,6 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
 
 <script src="legal-data.js"></script>
 <script src="app.js"></script>
-<script src="allowance.js"></script>
 
 <!-- LEGAL VIEWER MODAL -->
 <div id="legal-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);z-index:3500;align-items:safe center;justify-content:safe center;padding:20px;overflow-y:auto">
@@ -3258,7 +3255,6 @@ window.finGuessCat=guessCat;   // lets the receipt scanner reuse the keyword cat
 <script defer src="virtual-pet/fin-ambient.js"></script>
 <script defer src="a11y.js"></script>
 <script defer src="virtual-pet/pet-coach.js"></script>
-<link rel="stylesheet" href="allowance.css">
 <script defer src="life.js"></script>
 <script defer src="bills.js"></script>
 <script defer src="scan.js"></script>
