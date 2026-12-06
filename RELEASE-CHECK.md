@@ -4,6 +4,7 @@ Run in headless Chromium with Firebase stubbed and seeded data, from the package
 
 ## Verified
 - App renders and runs with no JavaScript errors on all pages, light and dark, at 360 / 412 / 1024px; no sideways scroll.
+- Fin talks in sequence (tests/browser/fin_talks.py, fin_talks_edge.py): greeting, topics, rests on status, tap for more, hidden numbers stay masked.
 - One speech bubble for Fin (tests/browser/one_bubble.py): beside him when docked, travels to his corner on scroll then tucks away, replaced by his own words, page copy when minimized/off/touring.
 - Dashboard hero scene: Fin overlaps the card edge by ~12%, bubble sits above the card, 360px, desktop, hidden numbers, violet accent, empty state.
 - Wallet and loan interest maths; loan payments (owe vs owed to me) with no double counting; offline start (service worker) including the hero and Learn pictures.

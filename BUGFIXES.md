@@ -364,3 +364,10 @@ After the quiz it turns into the smaller "For you today" lesson card. Side-by-si
 - The page's own copy stays in the layout (invisible, still read by screen readers) as the fallback when Fin is minimized, switched off, or the tour is running.
 - Guarded against self-triggering update loops (change-only class edits + discarded self-generated mutation records); reduced-motion users get no hold delay or glide.
 - New test `tests/browser/one_bubble.py` covers all of the above. sw.js cache v98.
+
+### Fin talks (greeting + topics) and a privacy fix
+- **Fin speaks the greeting and moves from topic to topic like a person**, instead of a static line. `renderDash()` builds his lines from real data (English or Tagalog): greeting (time of day, your name, a weekday touch) -> where your month stands -> a bill that is due/overdue -> a loan due within a week -> your streak -> your closest goal -> where the money went (`<template class="snap-lines">` inside `.snap-say`). `fin-dock.js` plays a short run (greeting, status, up to two topics) when you open the dashboard, with a "typing" beat between topics, then rests on the month's status. Tap his bubble to hear the next topic. It only runs once per ~25 minutes per session, only while you can see him on the card, and it waits whenever he says something else, the splash covers the app, or the tab is hidden.
+- The page's big "Good morning" heading steps aside while Fin says it (kept for screen readers; it returns when Fin is minimized, off, or touring).
+- Reduced motion: no auto-advance, no typing animation; tapping still gives the next topic.
+- **Privacy fix:** the previous traveling bubble copied plain text, so amounts were visible in it while "hide numbers" was on. It now copies the masked markup, so hidden stays hidden (tested).
+- New tests: `tests/browser/fin_talks.py`, `tests/browser/fin_talks_edge.py`. sw.js cache v99.

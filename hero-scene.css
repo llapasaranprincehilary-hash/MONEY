@@ -159,3 +159,4 @@ body:not(.light) .hs{--hill:color-mix(in oklab,var(--accent) 28%,var(--bg));--bu
 
 /* Keep the calculator answer visible while editing the fields (phones scroll the dialog) */
 .fin-calc-results{position:sticky;bottom:-1px;z-index:2;background:linear-gradient(var(--accent-bg),var(--accent-bg)),var(--surface);box-shadow:0 -10px 14px -6px var(--surface)}
+

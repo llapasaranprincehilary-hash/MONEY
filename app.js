@@ -1065,8 +1065,61 @@ function renderDash(){
     if(_pair)_ins=_pair[_most?1:0]+_a+'.';
   }
 
+  const _insBase=_ins;   // where the money went, without the bills sentence (that has its own topic)
   const _spentPct=curInc>0?clamp(Math.round(curExp/curInc*100),0,100):0;
   if(_unpaidBills>0&&_tone!=='idle'){const _bt=_tl?`${_f(_unpaidBills)} pa ang bayarin na hindi pa bayad.`:`${_f(_unpaidBills)} in bills still to pay.`;_ins=_ins?_ins+' '+_bt:_bt;}
+
+  // -- Fin talks like a person: a greeting, then one topic at a time. fin-dock.js plays these lines in his bubble;
+  //    the page keeps the status line (_say) as its own copy for when Fin is minimized or switched off. --
+  const _talk=[];
+  try{
+    const _wd=now.getDay();
+    const _flav=(_tl?['Masayang Linggo!','Bagong linggo, bagong simula.','','Kalagitnaan na ng linggo.','','Biyernes na!','Enjoy ang weekend.']
+                    :['Enjoy your Sunday.','New week, fresh start.','','Halfway through the week.','','Happy Friday!','Enjoy the weekend.'])[_wd];
+    const _hi=(_tl?(_h<12?'Magandang umaga':_h<17?'Magandang hapon':'Magandang gabi'):_gr)+(state.username?', '+esc(state.username):'')+'!';
+    _talk.push({k:'greet',t:_hi+' <span aria-hidden="true">\u{1F44B}</span>'+(_flav?' '+_flav:'')});
+    _talk.push({k:'status',t:_say});
+    if(_tone!=='idle'){
+      const _ord=n=>{const q=['th','st','nd','rd'],v=n%100;return n+(q[(v-20)%10]||q[v]||q[0]);};
+      // bills due or overdue
+      if(window.FinBills&&FinBills.count&&FinBills.count()){
+        const _bv=FinBills.view().items.filter(it=>it.st==='over'||it.st==='today'||it.st==='soon');
+        if(_bv.length){
+          const it=_bv[0],nm=esc(it.b.name),amt=_f(it.b.amount),dd=it.due-now.getDate(),more=_bv.length-1;
+          let t;
+          if(it.st==='over')t=_tl?`Paalala: ${nm} (${amt}) ay due noong ika-${it.due} at hindi pa bayad.`:`Quick heads-up: ${nm} (${amt}) was due on the ${_ord(it.due)} and isn't marked paid yet.`;
+          else if(it.st==='today')t=_tl?`Due ngayon ang ${nm}, ${amt}.${more?` May ${more} pang paparating.`:''}`:`${nm} is due today, ${amt}.${more?` And ${more} more coming up.`:''}`;
+          else t=_tl?`${dd} araw na lang bago ang ${nm} (${amt}).`:`${nm} (${amt}) is due in ${dd} day${dd===1?'':'s'}.`;
+          _talk.push({k:'bills',t});
+        }
+      }
+      // loans due within a week (or overdue)
+      const _t0=new Date(now).setHours(0,0,0,0);
+      const _lo=state.loans.filter(l=>!l.settled&&l.due&&l.amount>0).map(l=>({l,d:Math.round((ldate(l.due).setHours(0,0,0,0)-_t0)/864e5)})).filter(x=>!isNaN(x.d)&&x.d<=7).sort((a,b)=>a.d-b.d)[0];
+      if(_lo){
+        const nm=esc(_lo.l.name),amt=_f(_lo.l.amount),d=_lo.d,pay=_lo.l.type==='payable';
+        const when=_tl?(d<0?'lampas na sa due date':d===0?'due ngayon':`due sa ${d} araw`):(d<0?'it\'s overdue':d===0?'it\'s due today':`due in ${d} day${d===1?'':'s'}`);
+        _talk.push({k:'loan',t:pay?(_tl?`Utang mo kay ${nm}: ${amt}, ${when}.`:`You owe ${nm} ${amt}, ${when}.`)
+                                 :(_tl?`May utang sa iyo si ${nm}: ${amt}, ${when}. Baka puwede mo nang paalalahanan.`:`${nm} owes you ${amt}, ${when}. Maybe a gentle reminder?`)});
+      }
+      // streak
+      const _sk=(window.FinStreak&&FinStreak.status)?FinStreak.status():null;
+      if(_sk&&_sk.current>=2){
+        const c=_sk.current;
+        _talk.push({k:'streak',t:_sk.atRisk?(_tl?`${c} araw na ang streak mo. Mag-log ka ngayon para tuloy-tuloy.`:`You're on a ${c}-day streak. Log something today to keep it alive.`)
+                                            :(_tl?`${c} araw na streak, ang galing! Balik ka bukas.`:`${c}-day streak, nice. See you tomorrow!`)});
+      }
+      // closest goal
+      const _gl=(state.goals||[]).filter(g=>g.target>0&&g.saved<g.target).sort((a,b)=>b.saved/b.target-a.saved/a.target)[0];
+      if(_gl){
+        const nm=esc(_gl.name),pct=Math.floor(_gl.saved/_gl.target*100),rem=_f(_gl.target-_gl.saved);
+        _talk.push({k:'goal',t:pct>0?(_tl?`${pct}% na ang goal mong ${nm}. ${rem} na lang!`:`Your ${nm} goal is ${pct}% there, with ${rem} to go.`)
+                                  :(_tl?`Hinihintay pa ng ${nm} ang una mong ipon. Kahit maliit, ayos na.`:`${nm} is waiting for its first deposit. Even a small amount counts.`)});
+      }
+      // where the money went
+      if(_insBase)_talk.push({k:'where',t:_insBase});
+    }
+  }catch(e){ if(!_talk.some(x=>x.k==='status'))_talk.push({k:'status',t:_say}); }
   const _barCls=curRem<0?'over':_spentPct>=90?'warn':'';
   // ── hero scene ──  soft hill + Fin peeking over the card + speech bubble, then the card: label and bar on the left, amount on the right
   const _hasData=(state.income.length>0||state.expenses.length>0);
@@ -1087,7 +1140,7 @@ function renderDash(){
         ${_hill}
         <div class="snap-fin-slot" id="fin-slot" aria-hidden="true"></div>
         ${_spark('hs-spark-a')}${_spark('hs-spark-b')}
-        <div class="snap-say tone-${_tone}" role="status"><span>${_say}</span></div>
+        <div class="snap-say tone-${_tone}" role="status"><span>${_say}</span><template class="snap-lines">${_talk.map(x=>`<i data-k="${x.k}">${x.t}</i>`).join('')}</template></div>
       </div>
       <div class="hs-card">
         <div class="hs-row">
