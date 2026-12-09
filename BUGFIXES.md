@@ -337,7 +337,7 @@ After the quiz it turns into the smaller "For you today" lesson card. Side-by-si
 ### Review pass v13 (static audit; no browser was available, so nothing here was visually verified)
 - Loan and wallet interest: `lastAccrual` was saved with `toISOString()` (UTC), so in UTC+8 it moved one day earlier on every accrual and interest could be charged early. It now uses the local date (`today(date)`).
 - Fin's Data Bank: "last month" used a UTC date and picked the wrong month between midnight and 8 AM in the Philippines; "last 7 days" had the same UTC mix. Both now use local dates.
-- Accessibility: removed `maximum-scale=1.0, user-scalable=no` from the viewport (pinch-zoom was blocked). Touch inputs are forced to 16px (consistency.css) so iOS does not auto-zoom into fields.
+- ~~Removed the viewport zoom lock~~ REVERSED in v100: the owner wants zoom locked. Touch inputs stay 16px (consistency.css) so iOS does not auto-zoom into fields.
 - Text under 11px raised to 11px: menu label, chart labels, snapshot label, onboarding tag, streak tier / new badge.
 - Six buttons used fixed dark text on the accent colour; they now use `--on-accent`, so they stay readable on any accent.
 - Bottom sheet height uses `100dvh` so it is not cut off by mobile browser bars.
@@ -371,3 +371,24 @@ After the quiz it turns into the smaller "For you today" lesson card. Side-by-si
 - Reduced motion: no auto-advance, no typing animation; tapping still gives the next topic.
 - **Privacy fix:** the previous traveling bubble copied plain text, so amounts were visible in it while "hide numbers" was on. It now copies the masked markup, so hidden stays hidden (tested).
 - New tests: `tests/browser/fin_talks.py`, `tests/browser/fin_talks_edge.py`. sw.js cache v99.
+
+### Fin's flight to/from the card rebuilt (laggy + "blink"), plus two design fixes
+- **Why it lagged and blinked:** the glide was a CSS transition on left/top with an overshoot curve (`cubic-bezier(.34,1.3,.5,1)`). The card moves with your scroll, and a CSS transition restarts every time its target changes, so Fin *chased* the card (distance shrank ~1/3 per frame), lurched 84px on the first frame, overshot and snapped; the card's hands and his bubble popped in at take-off while he was still ~600px away.
+- **Now** (`virtual-pet/fin-dock.js`): a JS tween re-aims at the card's current position every frame; ease-in-out (no overshoot); flight time scales with distance (380-680 ms); his size grows/shrinks smoothly between his corner size and the card's `--fin-dock` size during the flight; the card's hands, the docked look and his bubble apply only after he lands. First-frame step 84px -> 1.4px, overshoot frames 2 -> 0.
+- **Page jump fixed:** the code used to overwrite `#fin-slot`'s size with Fin's *current* size, so landing grew the slot 64 -> 104px and shifted the page 40px. The slot is no longer touched (its CSS size is right).
+- **Perf:** the corner position was recomputed (parsing localStorage, scanning keys) on every scroll frame while he was away; now cached. Reads are batched before writes; colours, CSS variables, bubble text and fit checks are cached/changed-only. A one-frame re-read follows any layout-moving change, and a settle pass runs 140 ms after scrolling stops.
+- **Fin no longer covers the Profile tab:** his resting corner (before you ever drag him) sits above the bottom nav on phones, as pet.css intended (the dock fallback ignored the nav; a `position:fixed` element reports `offsetParent === null`, so the nav check uses computed style).
+- **Expenses card header:** at 361-430px (every standard phone, e.g. 390) the expand chevron wrapped onto its own line under the "Scan Receipt" pill; the title wrapped at 360. Title, pill and chevron now stay on one row (`ux.css`).
+- New test `tests/browser/dock_flight.py` (17 checks: gentle start, speed cap, no overshoot, exact landing, size/page never pop or shift, classes after landing, rests above the nav, dragging still sticks). 
+
+## v100: zoom lock restored
+- Cause: review pass v13 removed `maximum-scale=1, user-scalable=no` as an accessibility change, against the owner's instruction.
+- Fix: viewport meta locked again (still `width=device-width`, so it fits any screen); `zoomlock.js` blocks iOS Safari pinch (it ignores user-scalable=no) and ctrl+wheel; `html, body { touch-action: pan-x pan-y }` blocks double-tap zoom and pinch while keeping scroll; `text-size-adjust:100%`. zoomlock.js added to the offline list. New test `tests/browser/zoom_lock.py`.
+- Do not undo this without asking the owner.
+
+## v101: final merge and clean-up (GitHub copy + the FINUITY-FINAL update)
+- Merged the Fin flight rebuild and the Expenses-card header fix from the FINUITY-FINAL zip (`virtual-pet/fin-dock.js`, `ux.css`, `tests/browser/dock_flight.py`) into the GitHub copy.
+- Removed dead files that Allowance Mode's removal (v97) had left behind in the repo: `allowance.js`, `allowance.css`, `fin-dashboard-reference.css`; the stale `tests/fin-first-run-audit.py` (it checked for cache v79 and failed); and three 1-byte stray files (`backend/functions/new`, `tests/test`, `tests/browser/browser`).
+- Backend: added the `deleteData` function (removes a person's `entitlements` and `usage` records when they delete their account; payment records are kept). The app calls it first, best effort, from `deleteAccountAndData()` when `api.deleteData` is set in `vip.js`. `vip.js` `api` now lists `checkout`, `scan` and `deleteData`.
+- `backend/functions/package.json` engine `24` now matches `firebase.json` (`nodejs24`).
+- Docs: removed references to an admin VIP manager and `ADMIN_UIDS` that do not exist in the code (`LAUNCH-CHECKLIST.md`, `.env.example`); `SETUP-PAYMENTS.md` lists the four functions. sw.js cache v101.

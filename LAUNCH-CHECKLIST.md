@@ -11,15 +11,14 @@ Tick them off in this order. Detailed steps are in `backend/SETUP-PAYMENTS.md` a
 
 ## B. Deploy the server (Firebase)
 - [ ] `firebase functions:secrets:set PAYMONGO_SECRET_KEY` (test key first), `PAYMONGO_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY`.
-- [ ] `backend/functions/.env`: `ADMIN_UIDS=` your admin UID.
 - [ ] `index.js`: put your real site address in `ALLOWED_ORIGINS`.
-- [ ] From the `backend` folder: `firebase use --add`, `cd functions && npm install`, then `firebase deploy --only functions` (prints 5 addresses). Runtime is Node 24 (Node 20 was retired 2026-10-30).
+- [ ] From the `backend` folder: `firebase use --add`, `cd functions && npm install`, then `firebase deploy --only functions` (prints 4 addresses: createCheckout, paymongoWebhook, scanReceipt, deleteData). Runtime is Node 24 (Node 20 was retired 2026-10-30).
 - [ ] PayMongo: add the webhook (event `checkout_session.payment.paid`) pointing at paymongoWebhook; save its signing secret and redeploy.
 - [ ] Firestore rules: paste the blocks from `backend/firestore.rules.additions.txt` into your existing rules (do not replace them) and publish.
 
 ## C. Connect the app
 - [ ] `vip.js` -> `api:{checkout:'...', scan:'...', deleteData:'...'}` (paste Cloud Function URLs after deploy). Support email already set: `pcpservicehelp@gmail.com`.
-- [ ] `admin.html` -> `VIP_ADMIN_URL = '...adminVip address...'`.
+- [ ] To give or end VIP by hand (support, refunds): Firebase console -> Firestore -> `entitlements/{uid}` -> set or delete `until` (milliseconds). There is no in-app VIP manager.
 - [ ] `legal-data.js` -> `LEGAL_ADDRESS` (and `LEGAL_REG` if you have one). Confirm the refund promises still match what you will do.
 
 ## D. Publish
@@ -30,9 +29,9 @@ Tick them off in this order. Detailed steps are in `backend/SETUP-PAYMENTS.md` a
 - [ ] **Test-mode payment** end to end: pay, see VIP switch on by itself, see it in Payment history; pay twice (time stacks); cancel (no charge).
 - [ ] A **real receipt** with Smart Scan, then ~20 real Philippine receipts (faded, crumpled, long). Check totals, dates, items.
 - [ ] Real phones: iPhone + Android camera, install-as-app, notifications (iPhone needs the installed app), slow data.
-- [ ] Admin VIP manager: look yourself up, give 1 month, end it.
+- [ ] Edit your own `entitlements/{uid}.until` in the console: give yourself a month, then remove it.
 - [ ] Delete a throwaway account: its VIP and scan records disappear; the payment record stays.
-- [ ] Switch to **live** keys, pay the P49 plan yourself once, confirm, then refund yourself and End VIP.
+- [ ] Switch to **live** keys, pay the P49 plan yourself once, confirm, then refund yourself and remove your `entitlements` document.
 
 ## F. Legal (people, not code)
 - [ ] A Philippine lawyer reviews the Terms, Privacy Policy and refund policy (`LEGAL-CHECKLIST.md`).
@@ -41,7 +40,7 @@ Tick them off in this order. Detailed steps are in `backend/SETUP-PAYMENTS.md` a
 ## After launch
 - Each time you change files, bump the version at the top of `sw.js` so phones update.
 - If you change the legal text in a material way, raise `LEGAL_VERSION` so everyone re-accepts.
-- Refund routine: refund in PayMongo, then **End VIP now** in the admin VIP manager.
+- Refund routine: refund in PayMongo, then delete that person's `entitlements/{uid}` document (or set `until` to 0).
 
 ## Known limits (by design)
 - Wallet and balance limits are enforced in the browser (a determined person with developer tools can get around them). Smart Scan, VIP status

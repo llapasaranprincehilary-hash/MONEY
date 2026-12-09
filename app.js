@@ -5048,6 +5048,11 @@ async function deleteAccountAndData(){
   const u=cloudUser;
   clearTimeout(cloudSyncTimer);cloudPushPending=false;
   try{
+    // Server-only records (VIP status, scan counter) can't be removed from the browser; ask the server. Best effort.
+    try{
+      const url=window.FinVip&&FinVip.config&&FinVip.config.api&&FinVip.config.api.deleteData;
+      if(url){const tok=await u.getIdToken();await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:'{}'});}
+    }catch(e){console.warn('Server records not removed:',e);}
     await fbDb.collection('users').doc(u.uid).delete();
     await u.delete();
   }catch(e){

@@ -1,7 +1,7 @@
 {
   "name": "FINUITY",
   "short_name": "FINUITY",
-  "description": "A private, on-device tracker for income, expenses, wallets, loans, and savings goals.",
+  "description": "A private tracker for income, expenses, wallets, loans, and savings goals. Works offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -81,7 +81,7 @@
 .snap-say.tone-tight,.snap-say.tone-watch{border-color:rgba(245,158,11,.4)}
 .snap-say.tone-over{border-color:rgba(239,68,68,.45)}
 .snap-main{grid-area:main;min-width:0}
-#fin-pet-root.fin-glide{transition:left .5s cubic-bezier(.34,1.3,.5,1),top .5s cubic-bezier(.34,1.3,.5,1)}
+/* (Fin's flight between the card and his corner is a JS tween in virtual-pet/fin-dock.js: a CSS transition restarts every frame while the card moves with your scroll) */
 /* balance: one calm row */
 .hero-card{display:grid !important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top wallets" "amt wallets";align-items:center;column-gap:24px}
 .hero-card .hero-topline{grid-area:top;justify-content:flex-start !important;gap:10px}
@@ -348,3 +348,18 @@ body.light .snap-mini b{color:#111}
 .badge-interest{background:rgba(var(--accent-rgb),.12);color:var(--accent);border:1px solid rgba(var(--accent-rgb),.3);border-radius:5px;font-size:11px;font-weight:600;padding:2px 7px;letter-spacing:.01em;white-space:nowrap}
 
 .lph-amt.in{color:var(--accent)}.lph-amt.int{color:var(--muted)}
+
+/* ── Design pass ────────────────────────────────────────────────────────────────────────────
+   Phones: keep a card's title, action button and expand chevron on ONE row, with the title on a single line.
+   (The <=360px rule above already kept them on one row; at 390px, a very common width, the chevron still wrapped onto
+   its own line under the "Scan Receipt" pill on the Expenses card, and at 360px the title wrapped.) */
+@media (min-width:361px) and (max-width:430px){
+  .card-hd{flex-wrap:nowrap}
+  .card-hd .card-title{flex:1 1 auto;min-width:0}
+  .card-hd .btn-sm{flex:none}
+}
+@media (max-width:430px){
+  .card-hd .card-title{white-space:nowrap}
+  #scan-receipt-btn{font-size:12px;gap:5px;padding-left:9px !important;padding-right:9px !important}
+}
+@media (max-width:360px){ #scan-receipt-btn>.ic{display:none} }   /* the 'Scan Receipt' words + '3 free' badge carry the meaning */

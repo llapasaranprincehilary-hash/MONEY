@@ -1,8 +1,10 @@
-# Release check (v12)
+# Release check (v101)
 
 Run in headless Chromium with Firebase stubbed and seeded data, from the packaged zip.
 
 ## Verified
+- Zoom lock (tests/browser/zoom_lock.py): viewport locked, iOS pinch gesture, two-finger pinch and Ctrl+scroll all blocked, double-tap zoom off by CSS, no sideways overflow at 360 / 412 / 768px.
+- Fin flight (tests/browser/dock_flight.py): smooth start, no overshoot, exact landing, no size pop or page shift, above the nav, drag still works.
 - App renders and runs with no JavaScript errors on all pages, light and dark, at 360 / 412 / 1024px; no sideways scroll.
 - Fin talks in sequence (tests/browser/fin_talks.py, fin_talks_edge.py): greeting, topics, rests on status, tap for more, hidden numbers stay masked.
 - One speech bubble for Fin (tests/browser/one_bubble.py): beside him when docked, travels to his corner on scroll then tucks away, replaced by his own words, page copy when minimized/off/touring.
