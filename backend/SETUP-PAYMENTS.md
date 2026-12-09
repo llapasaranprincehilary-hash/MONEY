@@ -41,7 +41,7 @@ firebase functions:secrets:set PAYMONGO_WEBHOOK_SECRET  # paste a placeholder fo
 ```bash
 firebase deploy --only functions
 ```
-The deploy prints two addresses: `createCheckout` and `paymongoWebhook`. Keep both.
+The deploy prints addresses for `createCheckout`, `paymongoWebhook`, `scanReceipt` and `deleteData`. Keep them all.
 
 ## C. Tell PayMongo where to send "payment done"
 
@@ -107,8 +107,7 @@ The free on-device reader (3 free tries) is unchanged and still works without an
 
 1. **Get an Anthropic API key** at console.anthropic.com and set a **monthly spend limit** there.
 2. `firebase functions:secrets:set ANTHROPIC_API_KEY` (paste the key), then `firebase deploy --only functions`.
-   The deploy prints a third address: `scanReceipt`.
-3. **EDIT:** in `vip.js`, set `api:{checkout:'...', scan:'https://...your scanReceipt address...'}`.
+3. **EDIT:** in `vip.js`, set `api:{checkout:'...', scan:'https://...your scanReceipt address...', deleteData:'https://...your deleteData address...'}`. (`deleteData` removes a person's VIP and scan records when they delete their account.)
 4. Add the `usage` block from `backend/firestore.rules.additions.txt` to your rules (server-only).
 5. The model is the `RECEIPT_MODEL` line near the top of the scan section in `backend/functions/index.js`
    (a small, fast vision model). Check docs.claude.com for current model names and prices before launch.
