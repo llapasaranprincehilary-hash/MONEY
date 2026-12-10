@@ -282,26 +282,3 @@ exports.scanReceipt = onRequest({ region: REGION, secrets: [ANTHROPIC_KEY], invo
     return res.status(502).json({ error: 'read_failed' });
   }
 });
-
-
-/* ───────── 4. Right to erasure: remove this person's server-only records ─────────
-   The app deletes the person's own cloud copy (users/{uid}) and their sign-in account. VIP status (entitlements) and the
-   Smart-scan counter (usage) can only be written by the server, so the app asks THIS function to remove them first.
-   Payment records are kept on purpose (accounting / refund disputes); they hold no receipt photos or budget data. */
-exports.deleteData = onRequest({ region: REGION, invoker: 'public' }, async (req, res) => {
-  if (cors(req, res)) return;
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
-  try {
-    const m = /^Bearer (.+)$/.exec(req.get('authorization') || '');
-    if (!m) return res.status(401).json({ error: 'Please sign in first.' });
-    const user = await admin.auth().verifyIdToken(m[1]);
-    await Promise.all([
-      db.collection('entitlements').doc(user.uid).delete(),
-      db.collection('usage').doc(user.uid).delete()
-    ]);
-    return res.json({ ok: true });
-  } catch (e) {
-    console.error('deleteData failed:', e && e.message);
-    return res.status(500).json({ error: 'Could not remove the server records. Please try again.' });
-  }
-});
