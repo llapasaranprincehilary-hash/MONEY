@@ -2,8 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<script src="zoomlock.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>FINUITY</title>
 <meta name="description" content="FINUITY - a private, on-device tracker for income, expenses, wallets, loans, and savings goals.">
 <meta name="theme-color" content="#f6f2ea">
@@ -74,8 +73,7 @@ body.light{
   --shadow-lg:0 12px 40px rgba(0,0,0,.12),0 4px 12px rgba(0,0,0,.07)
 }
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden;touch-action:pan-x pan-y;font-variant-numeric:tabular-nums}
-html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden;touch-action:manipulation;font-variant-numeric:tabular-nums}
 ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
 
 /* SHELL */
@@ -1707,7 +1705,7 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
         <div class="pin-dot" id="rpd2"></div><div class="pin-dot" id="rpd3"></div>
       </div>
     </div>
-    <div class="pin-pad" id="reg-pin-pad">
+    <div class="pin-pad lk-pad" id="reg-pin-pad">
       <div class="pin-key" onclick="regPinKey('1')">1</div><div class="pin-key" onclick="regPinKey('2')">2</div><div class="pin-key" onclick="regPinKey('3')">3</div>
       <div class="pin-key" onclick="regPinKey('4')">4</div><div class="pin-key" onclick="regPinKey('5')">5</div><div class="pin-key" onclick="regPinKey('6')">6</div>
       <div class="pin-key" onclick="regPinKey('7')">7</div><div class="pin-key" onclick="regPinKey('8')">8</div><div class="pin-key" onclick="regPinKey('9')">9</div>
@@ -1721,7 +1719,7 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
         <div class="pin-dot" id="rpd2-2"></div><div class="pin-dot" id="rpd2-3"></div>
       </div>
     </div>
-    <div id="reg-confirm-pad" style="display:none" class="pin-pad">
+    <div id="reg-confirm-pad" style="display:none" class="pin-pad lk-pad">
       <div class="pin-key" onclick="regConfirmKey('1')">1</div><div class="pin-key" onclick="regConfirmKey('2')">2</div><div class="pin-key" onclick="regConfirmKey('3')">3</div>
       <div class="pin-key" onclick="regConfirmKey('4')">4</div><div class="pin-key" onclick="regConfirmKey('5')">5</div><div class="pin-key" onclick="regConfirmKey('6')">6</div>
       <div class="pin-key" onclick="regConfirmKey('7')">7</div><div class="pin-key" onclick="regConfirmKey('8')">8</div><div class="pin-key" onclick="regConfirmKey('9')">9</div>
@@ -1790,25 +1788,44 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
     <button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="showPinScreen()">← Back to PIN</button>
   </div>
 
-  <!-- STEP: PIN LOCK (returning user) -->
-  <div id="auth-pin" class="pin-box" style="display:none">
-    <div style="width:56px;height:56px;margin:0 auto 14px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.18),rgba(var(--accent-rgb),.07));border:1px solid rgba(var(--accent-rgb),.3);border-radius:14px;display:flex;align-items:center;justify-content:center"><img src="icon-192.png?v=2" alt="FINUITY" style="width:70%;height:70%;object-fit:contain"></div>
-    <div class="pin-title">FIN<span style="color:var(--accent)">UITY</span></div>
-    <div class="pin-sub" id="pin-sub" style="margin-bottom:6px">Enter your PIN to continue</div>
-    <div id="pin-welcome-name" style="font-family:var(--font-d);font-size:18px;font-weight:700;margin-bottom:22px;color:var(--text)"></div>
-    <div class="pin-dots" id="pin-dots">
-      <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
-      <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+  <!-- STEP: PIN LOCK (returning user): brand landing -> "PIN Login" tile -> keypad sheet -->
+  <div id="auth-pin" class="pin-box lk" style="display:none">
+    <div class="lk-top">
+      <img class="lk-logo" src="icon-192.png" alt="" width="92" height="92">
+      <div class="pin-title lk-brand">FIN<b>UITY</b></div>
+      <div class="lk-tag">Welcome back</div>
+      <div class="lk-pill"><span class="lk-av" id="lk-av" aria-hidden="true">F</span><span class="lk-pillname" id="pin-welcome-name"></span></div>
     </div>
-    <div class="pin-pad">
-      <div class="pin-key" onclick="pinKey('1')">1</div><div class="pin-key" onclick="pinKey('2')">2</div><div class="pin-key" onclick="pinKey('3')">3</div>
-      <div class="pin-key" onclick="pinKey('4')">4</div><div class="pin-key" onclick="pinKey('5')">5</div><div class="pin-key" onclick="pinKey('6')">6</div>
-      <div class="pin-key" onclick="pinKey('7')">7</div><div class="pin-key" onclick="pinKey('8')">8</div><div class="pin-key" onclick="pinKey('9')">9</div>
-      <div class="pin-key empty"></div><div class="pin-key" onclick="pinKey('0')">0</div><div class="pin-key del" onclick="pinBackspace()"><svg class="ic" aria-hidden="true"><use href="#i-backspace"/></svg></div>
+    <div class="lk-stage">
+      <div class="lk-art" id="lk-art" aria-hidden="true"></div>
+      <button type="button" class="lk-tile" id="lk-open" onclick="openPinSheet()">
+        <svg class="lk-grid" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-width="3.2"><circle cx="10" cy="10" r="5" class="d"/><circle cx="24" cy="10" r="5" class="l"/><circle cx="38" cy="10" r="5" class="l"/><circle cx="10" cy="24" r="5" class="d"/><circle cx="24" cy="24" r="5" class="l"/><circle cx="38" cy="24" r="5" class="d"/><circle cx="10" cy="38" r="5" class="d"/><circle cx="24" cy="38" r="5" class="l"/><circle cx="38" cy="38" r="5" class="l"/></svg>
+        <span>PIN Login</span>
+      </button>
     </div>
-    <div class="pin-error" id="pin-error"></div>
-    <button class="btn btn-ghost btn-sm" id="pin-bio-btn" style="margin-top:8px;display:none" onclick="tryBiometricUnlock(false)"><svg class="ic" aria-hidden="true"><use href="#i-fingerprint"/></svg> Use Face ID / Fingerprint</button>
-    <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="showForgotPin()">Forgot PIN?</button>
+    <div class="lk-links">
+      <button type="button" class="lk-link" id="pin-bio-btn" style="display:none" onclick="tryBiometricUnlock(false)"><svg class="ic" aria-hidden="true"><use href="#i-fingerprint"/></svg> Use fingerprint</button>
+      <button type="button" class="lk-link" onclick="showForgotPin()">Forgot PIN?</button>
+    </div>
+    <div class="lk-ver">FINUITY v2.4</div>
+
+    <div class="lk-scrim" onclick="closePinSheet()"></div>
+    <section class="lk-sheet" id="lk-sheet" role="dialog" aria-modal="true" aria-labelledby="lk-sheet-title" aria-hidden="true">
+      <div class="lk-grab" aria-hidden="true"></div>
+      <button type="button" class="lk-x" onclick="closePinSheet()" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="lk-sheet-title" id="lk-sheet-title">Enter your PIN</div>
+      <div class="pin-sub" id="pin-sub">Enter your 4-digit PIN to continue</div>
+      <div class="pin-dots" id="pin-dots" aria-hidden="true">
+        <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+        <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+      </div>
+      <div class="pin-error" id="pin-error" role="alert"></div>
+      <div class="pin-pad lk-pad">
+        <div class="pin-key" role="button" tabindex="0" aria-label="1" onclick="pinKey('1')">1</div><div class="pin-key" role="button" tabindex="0" aria-label="2" onclick="pinKey('2')">2</div><div class="pin-key" role="button" tabindex="0" aria-label="3" onclick="pinKey('3')">3</div><div class="pin-key" role="button" tabindex="0" aria-label="4" onclick="pinKey('4')">4</div><div class="pin-key" role="button" tabindex="0" aria-label="5" onclick="pinKey('5')">5</div><div class="pin-key" role="button" tabindex="0" aria-label="6" onclick="pinKey('6')">6</div><div class="pin-key" role="button" tabindex="0" aria-label="7" onclick="pinKey('7')">7</div><div class="pin-key" role="button" tabindex="0" aria-label="8" onclick="pinKey('8')">8</div><div class="pin-key" role="button" tabindex="0" aria-label="9" onclick="pinKey('9')">9</div>
+        <div class="pin-key empty" aria-hidden="true"></div><div class="pin-key" role="button" tabindex="0" aria-label="0" onclick="pinKey('0')">0</div><div class="pin-key del" role="button" tabindex="0" aria-label="Delete" onclick="pinBackspace()"><svg class="ic" aria-hidden="true"><use href="#i-backspace"/></svg></div>
+      </div>
+      <button type="button" class="lk-link lk-link-dark" onclick="showForgotPin()">Forgot PIN?</button>
+    </section>
   </div>
 
   <!-- STEP: PIN SETUP (changing/setting PIN from settings) -->
@@ -1820,7 +1837,7 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
       <div class="pin-dot" id="spd0"></div><div class="pin-dot" id="spd1"></div>
       <div class="pin-dot" id="spd2"></div><div class="pin-dot" id="spd3"></div>
     </div>
-    <div class="pin-pad">
+    <div class="pin-pad lk-pad">
       <div class="pin-key" onclick="setupPinKey('1')">1</div><div class="pin-key" onclick="setupPinKey('2')">2</div><div class="pin-key" onclick="setupPinKey('3')">3</div>
       <div class="pin-key" onclick="setupPinKey('4')">4</div><div class="pin-key" onclick="setupPinKey('5')">5</div><div class="pin-key" onclick="setupPinKey('6')">6</div>
       <div class="pin-key" onclick="setupPinKey('7')">7</div><div class="pin-key" onclick="setupPinKey('8')">8</div><div class="pin-key" onclick="setupPinKey('9')">9</div>
@@ -1839,7 +1856,7 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
       <div class="pin-dot" id="cpd0"></div><div class="pin-dot" id="cpd1"></div>
       <div class="pin-dot" id="cpd2"></div><div class="pin-dot" id="cpd3"></div>
     </div>
-    <div class="pin-pad">
+    <div class="pin-pad lk-pad">
       <div class="pin-key" onclick="clearPinKey('1')">1</div><div class="pin-key" onclick="clearPinKey('2')">2</div><div class="pin-key" onclick="clearPinKey('3')">3</div>
       <div class="pin-key" onclick="clearPinKey('4')">4</div><div class="pin-key" onclick="clearPinKey('5')">5</div><div class="pin-key" onclick="clearPinKey('6')">6</div>
       <div class="pin-key" onclick="clearPinKey('7')">7</div><div class="pin-key" onclick="clearPinKey('8')">8</div><div class="pin-key" onclick="clearPinKey('9')">9</div>

@@ -26,7 +26,7 @@ var CFG={
     {id:'m3', months:3, price:129,tag:''},
     {id:'m1', months:1, price:49, tag:''}
   ],
-  api:{checkout:'', scan:'', deleteData:''}, // paste the createCheckout, scanReceipt and deleteData function URLs here after deploying (backend/SETUP-PAYMENTS.md)
+  api:{checkout:''},                         // paste the createCheckout function URL here (backend/SETUP-PAYMENTS.md)
   methodsText:'GCash or QR Ph',
   demoFlag:false,                            // leave false. Only automated tests turn this on
   help:''                                    // e.g. 'support@yourdomain.com', shown if a payment has a problem

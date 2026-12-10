@@ -29,6 +29,8 @@
     </div>`;
   }
 
+  // the same mascot as the login art, with its gradient ids renamed so the page never has duplicate ids
+  function lockArt(){const m=finArt().match(/<svg[\s\S]*<\/svg>/);return m?m[0].replace(/finBody/g,'lkBody').replace(/finCap/g,'lkCap').replace(/ role="img" aria-label="[^"]*"/,' aria-hidden="true"'):'';}
   function enhanceAuth(){
     const login=$('auth-login');
     if(login&&!login.classList.contains('fin-login-layout')){
@@ -36,7 +38,7 @@
       const views=[...login.children].filter(n=>n.id&&n.id.startsWith('auth-view-'));
       if(views.length){views.forEach(n=>form.appendChild(n));login.insertAdjacentHTML('afterbegin',finArt());login.appendChild(form);login.classList.add('fin-login-layout');}
     }
-    const pin=$('auth-pin');if(pin)pin.classList.add('fin-pin-screen');
+    const la=$('lk-art');if(la&&!la.firstChild)la.innerHTML=lockArt();   // Fin on the lock screen
   }
 
   function calculatorMarkup(){return `<div id="fin-interest-modal" aria-hidden="true"><section class="fin-calc-dialog" role="dialog" aria-modal="true" aria-labelledby="fin-calc-title">

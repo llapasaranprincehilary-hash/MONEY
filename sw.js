@@ -59,7 +59,6 @@ const APP_SHELL = [
   './virtual-pet/fin-dock.js',
   './virtual-pet/fin-ambient.js',
   './a11y.js',
-  './zoomlock.js',
   './virtual-pet/pet-coach.js',
   './virtual-pet/pet-dialogue.js',
   './virtual-pet/tour.css',

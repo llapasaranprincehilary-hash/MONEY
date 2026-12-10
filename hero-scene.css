@@ -73,16 +73,6 @@ body:not(.light) .hs{--hill:color-mix(in oklab,var(--accent) 28%,var(--bg));--bu
 .wave{display:inline-block}
 
 /* ── PIN screen (money-tree background) ── */
-#auth-pin.fin-pin-screen{position:relative;isolation:isolate;width:min(390px,100%);max-width:390px!important;padding:26px 24px 22px;border-radius:28px;background:linear-gradient(160deg,rgba(8,35,28,.91),rgba(6,22,21,.97)),url('money-tree-bg.svg') center/cover no-repeat;color:#fff;box-shadow:0 22px 70px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14)}
-#auth-pin.fin-pin-screen:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(ellipse at 50% 8%,rgba(90,174,108,.22),transparent 56%)}
-#auth-pin.fin-pin-screen .pin-title,#auth-pin.fin-pin-screen #pin-welcome-name{color:#fff!important}
-#auth-pin.fin-pin-screen .pin-sub{color:rgba(255,255,255,.72)!important}
-#auth-pin.fin-pin-screen .pin-dot{width:13px;height:13px;border-color:rgba(255,255,255,.55)}
-#auth-pin.fin-pin-screen .pin-dot.filled{background:#8bd39a;border-color:#8bd39a;box-shadow:0 0 12px rgba(139,211,154,.45)}
-#auth-pin.fin-pin-screen .pin-key{min-height:52px;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;border-radius:16px;box-shadow:none}
-#auth-pin.fin-pin-screen .pin-key:active{background:rgba(130,211,150,.22)!important;transform:scale(.95)}
-#auth-pin.fin-pin-screen .pin-error{color:#ffb4ad}
-#auth-pin.fin-pin-screen .btn-ghost{color:#d5f3dc}
 
 /* ── Button interaction feedback ── */
 .btn,.set-logout,.wal-btn,[data-fin-action],.payment-option,[data-payment-method]{transition:transform .16s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease}
@@ -160,3 +150,100 @@ body:not(.light) .hs{--hill:color-mix(in oklab,var(--accent) 28%,var(--bg));--bu
 /* Keep the calculator answer visible while editing the fields (phones scroll the dialog) */
 .fin-calc-results{position:sticky;bottom:-1px;z-index:2;background:linear-gradient(var(--accent-bg),var(--accent-bg)),var(--surface);box-shadow:0 -10px 14px -6px var(--surface)}
 
+
+
+/* ══ LOCK SCREEN: brand landing -> "PIN Login" tile -> keypad sheet (the flow people know from their wallet apps) ══
+   The landing is a brand moment, so it keeps the same deep-green look in light and dark; the keypad sheet follows the theme. */
+#auth-overlay.lk-mode{padding:0;background:#06180f}
+#auth-pin.lk{
+  --lk-lime:#b4ef3e;--lk-ink:#0b1d0e;--lk-deep:#06180f;
+  position:fixed;inset:0;z-index:1;max-width:none!important;width:auto;margin:0;text-align:center;color:#fff;isolation:isolate;overflow:hidden;
+  padding:max(14px,env(safe-area-inset-top)) 22px max(12px,env(safe-area-inset-bottom));
+  background:radial-gradient(120% 62% at 50% 0%,#1a6a50 0%,#0e4030 36%,#06180f 100%);
+  display:none;
+}
+#auth-pin.lk:not([style*="none"]){display:flex!important;flex-direction:column;align-items:center}
+/* glass ring + glow behind Fin (echoes the glass tree on a wallet app's festive lock screen, in our bamboo green) */
+#auth-pin.lk:before{content:"";position:absolute;z-index:-1;left:50%;top:56%;width:min(104vw,500px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  border:clamp(10px,3.4vw,18px) solid rgba(180,239,62,.10);box-shadow:0 0 90px rgba(180,239,62,.14),inset 0 0 70px rgba(180,239,62,.07)}
+#auth-pin.lk:after{content:"";position:absolute;z-index:-1;inset:auto 0 0 0;height:38%;background:linear-gradient(to top,rgba(0,0,0,.35),transparent)}
+
+.lk-top{margin-top:clamp(10px,5.5vh,56px);display:flex;flex-direction:column;align-items:center;gap:4px}
+.lk-logo{width:clamp(60px,10vh,92px);height:auto;filter:drop-shadow(0 6px 22px rgba(130,235,60,.5))}
+#auth-pin .lk-brand{margin:2px 0 0;font:800 clamp(28px,5vh,40px)/1 var(--font-d,inherit);letter-spacing:.03em;color:#fff;animation:none}
+.lk-brand b{color:var(--lk-lime)}
+.lk-tag{font-size:14px;color:rgba(255,255,255,.72)}
+.lk-pill{margin-top:clamp(10px,2.6vh,22px);display:inline-flex;align-items:center;gap:10px;max-width:min(100%,340px);padding:7px 20px 7px 7px;border-radius:999px;
+  background:linear-gradient(180deg,#c9f65f,#9bda2a);color:var(--lk-ink);font-weight:800;font-size:17px;
+  box-shadow:0 8px 24px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.6)}
+.lk-av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--lk-ink);color:var(--lk-lime);font-weight:800;font-size:16px}
+.lk-pillname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.lk-stage{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin-top:4px}
+.lk-art{flex:1 1 auto;min-height:0;width:100%;display:flex;justify-content:center;align-items:flex-end;padding-bottom:0}
+.lk-art svg{display:block;height:100%;max-height:clamp(140px,36vh,350px);width:auto;max-width:100%;filter:drop-shadow(0 16px 26px rgba(0,0,0,.4))}
+.lk-tile{position:relative;z-index:2;margin-top:-30px;width:min(172px,48vw);padding:18px 10px 14px;border:0;border-radius:22px;background:#fff;color:#185a37;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:8px;font:700 17px/1.1 var(--font-b,inherit);
+  box-shadow:0 18px 40px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.4) inset;transition:transform .15s ease,box-shadow .15s ease}
+.lk-tile:hover{transform:translateY(-2px)}
+.lk-tile:active{transform:scale(.97)}
+.lk-tile:focus-visible,.lk-link:focus-visible,.lk-x:focus-visible,#auth-pin .pin-key:focus-visible{outline:3px solid var(--lk-lime);outline-offset:3px}
+.lk-grid{width:46px;height:46px}
+.lk-grid .d{stroke:#1f7a3e}
+.lk-grid .l{stroke:#8fc6a0}
+
+.lk-links{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 30px;margin-top:clamp(10px,2.4vh,22px)}
+.lk-link{display:inline-flex;align-items:center;gap:7px;background:none;border:0;color:#fff;font:600 15px/1.2 var(--font-b,inherit);padding:10px 4px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.45)}
+.lk-link .ic{width:17px;height:17px}
+.lk-link:hover{text-decoration-color:#fff}
+.lk-ver{font-size:12px;color:rgba(255,255,255,.45);margin:2px 0 4px;letter-spacing:.02em}
+
+/* keypad sheet */
+.lk-scrim{position:absolute;inset:0;z-index:4;background:rgba(0,12,6,.6);opacity:0;pointer-events:none;transition:opacity .25s ease}
+#auth-pin.lk-open .lk-scrim{opacity:1;pointer-events:auto}
+.lk-sheet{position:absolute;z-index:5;left:0;right:0;bottom:0;max-height:100%;overflow-y:auto;
+  display:flex;flex-direction:column;align-items:center;padding:10px 20px max(16px,env(safe-area-inset-bottom));
+  background:var(--surface,#fff);color:var(--text);border-radius:28px 28px 0 0;box-shadow:0 -18px 50px rgba(0,0,0,.4);
+  transform:translateY(105%);visibility:hidden;transition:transform .34s cubic-bezier(.2,.9,.25,1),visibility 0s linear .34s}
+#auth-pin.lk-open .lk-sheet{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.2,.9,.25,1)}
+.lk-grab{width:44px;height:5px;border-radius:9px;background:var(--border2);margin:0 auto 12px;flex:none}
+.lk-x{position:absolute;top:12px;right:14px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--surface2);color:var(--muted);cursor:pointer}
+.lk-x:hover{color:var(--text)}
+.lk-sheet-title{font:800 21px/1.2 var(--font-d,inherit);margin-top:4px}
+.lk-sheet .pin-sub{margin:6px 0 16px;font-size:13.5px;color:var(--muted)}
+.lk-sheet .pin-dots{gap:22px;margin:0 0 6px}
+.lk-sheet .pin-dot{width:16px;height:16px;border-width:2px;border-color:var(--muted)}
+.lk-sheet .pin-dot.filled{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.16)}
+.lk-sheet .pin-error{min-height:20px;margin:4px 0 2px;font-size:13px;font-weight:600;color:var(--red)}
+.lk-link-dark{color:var(--accent);text-decoration:none;font-weight:700;margin-top:4px}
+.lk-link-dark:hover{text-decoration:underline}
+
+/* the keypad itself: big plain numerals, a soft round highlight when pressed (used on every PIN screen) */
+.pin-pad.lk-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 12px;width:min(320px,100%);margin:6px auto 2px}
+.pin-pad.lk-pad .pin-key{display:grid;place-items:center;min-height:62px;padding:0 !important;border:0 !important;border-radius:50%;background:transparent !important;box-shadow:none !important;
+  color:var(--text);font:600 28px/1 var(--font-d,inherit) !important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pin-pad.lk-pad .pin-key:hover{background:rgba(var(--accent-rgb),.07) !important}
+.pin-pad.lk-pad .pin-key:active{background:rgba(var(--accent-rgb),.2) !important;transform:scale(.94)}
+.pin-pad.lk-pad .pin-key.del{color:var(--muted)}
+.pin-pad.lk-pad .pin-key.del .ic{width:26px;height:26px}
+.pin-pad.lk-pad .pin-key.empty{pointer-events:none;background:transparent !important}
+@media(max-height:620px){.pin-pad.lk-pad .pin-key{min-height:50px;font-size:24px !important}.lk-sheet .pin-sub{margin-bottom:8px}.lk-logo{width:56px}.lk-tag{display:none}}
+@media(max-height:500px){.lk-art{display:none}.lk-tile{margin-top:8px}}
+
+/* wide screens: the keypad is a centred card instead of a bottom sheet */
+@media(min-width:700px){
+  #auth-pin.lk{padding-left:40px;padding-right:40px}
+  .lk-sheet{left:50%;right:auto;bottom:auto;top:50%;width:380px;border-radius:28px;padding-top:18px;transform:translate(-50%,-46%) scale(.96);opacity:0;transition:transform .28s cubic-bezier(.2,.9,.25,1),opacity .2s ease,visibility 0s linear .28s}
+  #auth-pin.lk-open .lk-sheet{transform:translate(-50%,-50%);opacity:1;transition:transform .28s cubic-bezier(.2,.9,.25,1),opacity .2s ease}
+  .lk-grab{display:none}
+}
+@media(prefers-reduced-motion:reduce){.lk-sheet,.lk-scrim,.lk-tile{transition:none!important}}
+
+/* the shared auth overlay plays a letterbox-curtain intro; on the full-bleed lock screen it would flash black bars, so use a soft fade-up instead */
+#auth-overlay.lk-mode::before,#auth-overlay.lk-mode::after{display:none}
+#auth-pin.lk:not([style*="none"]) .lk-top{animation:lkRise .5s .02s cubic-bezier(.2,.8,.25,1) both}
+#auth-pin.lk:not([style*="none"]) .lk-stage{animation:lkRise .55s .12s cubic-bezier(.2,.8,.25,1) both}
+#auth-pin.lk:not([style*="none"]) .lk-links,#auth-pin.lk:not([style*="none"]) .lk-ver{animation:lkFade .5s .3s ease both}
+@keyframes lkRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes lkFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#auth-pin.lk .lk-top,#auth-pin.lk .lk-stage,#auth-pin.lk .lk-links,#auth-pin.lk .lk-ver{animation:none!important}}

@@ -3396,6 +3396,7 @@ function hideAllAuthScreens(){
     const el=document.getElementById(id);
     if(el)el.style.display='none';
   });
+  const _ov=document.getElementById('auth-overlay');if(_ov)_ov.classList.remove('lk-mode');   // only the PIN lock screen is full-bleed brand
 }
 
 /* ── ACCOUNT LOGIN (Google / Email+Password / Anonymous) ── */
@@ -4025,11 +4026,17 @@ function showPinScreen(){
   document.getElementById('auth-overlay').style.display='flex';
   finAuthBootReveal();
   hideAllAuthScreens();
-  document.getElementById('auth-pin').style.display='block';
-  document.getElementById('pin-welcome-name').textContent=state.username?'Hi, '+state.username:'';
+  const _ap=document.getElementById('auth-pin');
+  _ap.classList.remove('lk-open');document.getElementById('lk-sheet').setAttribute('aria-hidden','true');   // always start on the landing
+  document.getElementById('auth-overlay').classList.add('lk-mode');
+  _ap.style.display='block';
+  document.getElementById('pin-welcome-name').textContent=state.username?'Hi, '+state.username:'Welcome back';
+  document.getElementById('lk-av').textContent=((state.username||'').trim().charAt(0)||'F').toUpperCase();
   document.getElementById('pin-error').textContent='';
   updatePinDots();
   updatePinBioButton();
+  const _lk=pinLockRemaining();
+  if(_lk>0){document.getElementById('pin-error').textContent=pinLockMsg(_lk);openPinSheet();}   // locked out: show why right away
   if(bioEnrolled()&&!pinRecoveryActive)setTimeout(()=>tryBiometricUnlock(true),400);   // silent auto-attempt
 }
 function pinKey(k){
@@ -4057,6 +4064,27 @@ function pinKey(k){
   }
 }
 function pinBackspace(){pinBuffer=pinBuffer.slice(0,-1); updatePinDots();}
+/* Lock screen: tap the "PIN Login" tile to bring up the keypad sheet; the X / scrim / Esc puts it away. */
+function openPinSheet(){
+  const a=document.getElementById('auth-pin'),sh=document.getElementById('lk-sheet');if(!a||!sh)return;
+  a.classList.add('lk-open');sh.setAttribute('aria-hidden','false');
+  setTimeout(()=>{const x=sh.querySelector('.lk-x');if(x)x.focus({preventScroll:true});},60);
+}
+function closePinSheet(){
+  const a=document.getElementById('auth-pin'),sh=document.getElementById('lk-sheet');if(!a||!sh)return;
+  a.classList.remove('lk-open');sh.setAttribute('aria-hidden','true');
+  pinBuffer='';updatePinDots();document.getElementById('pin-error').textContent='';
+  const t=document.getElementById('lk-open');if(t)t.focus({preventScroll:true});
+}
+document.addEventListener('keydown',e=>{   // physical keyboard: digits open the sheet and type, Backspace deletes, Esc closes
+  const a=document.getElementById('auth-pin'),ov=document.getElementById('auth-overlay');
+  if(!a||!ov||ov.style.display==='none'||a.style.display==='none'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const open=a.classList.contains('lk-open');
+  if(/^[0-9]$/.test(e.key)){e.preventDefault();if(!open)openPinSheet();pinKey(e.key);}
+  else if(e.key==='Backspace'&&open){e.preventDefault();pinBackspace();}
+  else if(e.key==='Escape'&&open){closePinSheet();}
+  else if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('pin-key')){e.preventDefault();e.target.click();}
+});
 function updatePinDots(){for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(d)d.className='pin-dot'+(i<pinBuffer.length?' filled':'');}}
 
 /* ── BIOMETRIC UNLOCK (WebAuthn: Face ID / Touch ID / Android fingerprint) ──
@@ -5048,11 +5076,6 @@ async function deleteAccountAndData(){
   const u=cloudUser;
   clearTimeout(cloudSyncTimer);cloudPushPending=false;
   try{
-    // Server-only records (VIP status, scan counter) can't be removed from the browser; ask the server. Best effort.
-    try{
-      const url=window.FinVip&&FinVip.config&&FinVip.config.api&&FinVip.config.api.deleteData;
-      if(url){const tok=await u.getIdToken();await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},body:'{}'});}
-    }catch(e){console.warn('Server records not removed:',e);}
     await fbDb.collection('users').doc(u.uid).delete();
     await u.delete();
   }catch(e){
