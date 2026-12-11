@@ -673,6 +673,7 @@ async function handleAuthState(user){
   }
   if(forcePinResetAfterAuth){
     forcePinResetAfterAuth=false;
+    pinClearFails('finAnswerLock');
     pinRecoveryActive=true;
     showPinSetup();
     return;
@@ -4006,21 +4007,27 @@ async function skipSecuritySetup(){
 /* ── PIN CHECK (returning user unlock) ── */
 /* Brute-force throttle for the 4-digit PIN: 5 wrong tries, then a growing lock-out (30s, 1m, 2m, ... max ~32m). */
 const PIN_MAX_TRIES=5;
-function pinLockRemaining(){
-  try{const o=JSON.parse(localStorage.getItem('finPinLock')||'null');if(o&&o.until>Date.now())return Math.ceil((o.until-Date.now())/1000);}catch(e){}
+function pinLockRemaining(key='finPinLock'){
+  try{const o=JSON.parse(localStorage.getItem(key)||'null');if(o&&o.until>Date.now())return Math.ceil((o.until-Date.now())/1000);}catch(e){}
   return 0;
 }
-function pinRegisterFail(){
+function pinRegisterFail(key='finPinLock'){
   let o={};
-  try{o=JSON.parse(localStorage.getItem('finPinLock')||'{}')||{};}catch(e){o={};}
+  try{o=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){o={};}
   o.fails=(o.fails||0)+1;
   if(o.fails>=PIN_MAX_TRIES)o.until=Date.now()+30000*Math.pow(2,Math.min(6,o.fails-PIN_MAX_TRIES));
-  try{localStorage.setItem('finPinLock',JSON.stringify(o));}catch(e){}
-  return pinLockRemaining();
+  try{localStorage.setItem(key,JSON.stringify(o));}catch(e){}
+  return pinLockRemaining(key);
 }
-function pinClearFails(){try{localStorage.removeItem('finPinLock');}catch(e){}}
+function pinClearFails(key='finPinLock'){try{localStorage.removeItem(key);}catch(e){}}
 function pinLockMsg(sec){return 'Too many wrong attempts. Try again in '+(sec>=60?Math.ceil(sec/60)+' min':sec+'s')+'.';}
-let pinBuffer='';
+let pinBuffer='',pinTimer=0;
+/* Seasonal lock-screen artwork (the bamboo Christmas tree): automatic from Dec 1 to Jan 6.
+   Force it either way with localStorage.finLockSeason = 'on' | 'off' (or window.FIN_LOCK_SEASON). */
+function finLockSeason(){
+  try{const o=window.FIN_LOCK_SEASON||localStorage.getItem('finLockSeason');if(o==='on')return true;if(o==='off')return false;}catch(e){}
+  const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
+}
 function showPinScreen(){
   pinBuffer='';
   document.getElementById('auth-overlay').style.display='flex';
@@ -4028,6 +4035,8 @@ function showPinScreen(){
   hideAllAuthScreens();
   const _ap=document.getElementById('auth-pin');
   _ap.classList.remove('lk-open');document.getElementById('lk-sheet').setAttribute('aria-hidden','true');   // always start on the landing
+  _ap.classList.toggle('lk-xmas',finLockSeason());
+  clearTimeout(pinTimer);
   document.getElementById('auth-overlay').classList.add('lk-mode');
   _ap.style.display='block';
   document.getElementById('pin-welcome-name').textContent=state.username?'Hi, '+state.username:'Welcome back';
@@ -4045,8 +4054,8 @@ function pinKey(k){
   if(_lock>0){document.getElementById('pin-error').textContent=pinLockMsg(_lock);return;}
   pinBuffer+=k; updatePinDots();
   if(pinBuffer.length===4){
-    setTimeout(async ()=>{
-      const attempt=pinBuffer;
+    const attempt=pinBuffer;
+    pinTimer=setTimeout(async ()=>{
       const inputHash=state.pinSalt?await hashSecret(attempt,state.pinSalt):'';
       if(state.pinHash && inputHash===state.pinHash){
         pinClearFails();
@@ -4063,7 +4072,7 @@ function pinKey(k){
     },120);
   }
 }
-function pinBackspace(){pinBuffer=pinBuffer.slice(0,-1); updatePinDots();}
+function pinBackspace(){if(pinBuffer.length>=4)return; pinBuffer=pinBuffer.slice(0,-1); updatePinDots();}
 /* Lock screen: tap the "PIN Login" tile to bring up the keypad sheet; the X / scrim / Esc puts it away. */
 function openPinSheet(){
   const a=document.getElementById('auth-pin'),sh=document.getElementById('lk-sheet');if(!a||!sh)return;
@@ -4073,7 +4082,7 @@ function openPinSheet(){
 function closePinSheet(){
   const a=document.getElementById('auth-pin'),sh=document.getElementById('lk-sheet');if(!a||!sh)return;
   a.classList.remove('lk-open');sh.setAttribute('aria-hidden','true');
-  pinBuffer='';updatePinDots();document.getElementById('pin-error').textContent='';
+  clearTimeout(pinTimer);pinBuffer='';updatePinDots();document.getElementById('pin-error').textContent='';
   const t=document.getElementById('lk-open');if(t)t.focus({preventScroll:true});
 }
 document.addEventListener('keydown',e=>{   // physical keyboard: digits open the sheet and type, Backspace deletes, Esc closes
@@ -4206,12 +4215,15 @@ async function verifySecurityAnswer(){
   const input=document.getElementById('forgot-answer-input').value.trim().toLowerCase();
   const errEl=document.getElementById('forgot-error');
   if(!input){errEl.textContent='Please type your answer.';return;}
+  const wait=pinLockRemaining('finAnswerLock');
+  if(wait>0){errEl.textContent=pinLockMsg(wait);return;}
   const inputHash=state.securityAnswerSalt?await hashSecret(input,state.securityAnswerSalt):'';
   if(state.securityAnswerHash && inputHash===state.securityAnswerHash){
     pinRecoveryActive=true;
     showPinSetup();
   } else {
-    errEl.textContent="That doesn't match our records. Try again.";
+    const l=pinRegisterFail('finAnswerLock');
+    errEl.textContent=l>0?pinLockMsg(l):"That doesn't match our records. Try again.";
     document.getElementById('forgot-answer-input').value='';
   }
 }

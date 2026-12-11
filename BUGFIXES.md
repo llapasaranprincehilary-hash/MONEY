@@ -388,3 +388,10 @@ After the quiz it turns into the smaller "For you today" lesson card. Side-by-si
 - The same plain-numeral keypad now styles the PIN setup/confirm and sign-up PIN steps for consistency.
 - The mascot art is reused from the login screen with its gradient ids renamed (no duplicate ids).
 - New tests `tests/browser/lock_cold_start.py` (real startup path, 11 checks) and `tests/browser/lock_screen.py` (23 checks: landing, sheet, wrong/right PIN, keyboard, lockout, fingerprint link, forgot-PIN round trip, a11y attributes, duplicate ids, shared keypad). sw.js cache v101.
+
+### Seasonal lock screen: the bamboo Christmas tree
+- The supplied bamboo-tree photo is the lock screen's background from **Dec 1 to Jan 6** (automatic; `finLockSeason()` in `app.js`), then the regular green look returns by itself. Force either way with `localStorage.finLockSeason = 'on' | 'off'` (or `window.FIN_LOCK_SEASON`).
+- The photo was cropped (it had screenshot margins) and optimised: 2.5 MB PNG -> **41 KB** `bamboo-tree.webp` (1000 px wide), added to the offline file list (cache v102) and verified to load with the network off.
+- Placement: under the account pill, fading to nothing on its top and both sides (explicit masks, sized to the picture) so there is no visible panel on any screen shape; the "PIN Login" tile overlaps the tree's stand; a soft dark gradient keeps the white links readable (contrast checked).
+- In this look Fin loses his bamboo stalks, is cropped tight (`fitLockArt()`) and stands on the floor beside the tile. On very short screens (<620px high) he is hidden to keep things uncluttered.
+- Tests: `lock_screen.py` now 30 checks (exact date window, off/on looks, image really loads, Fin layout, text contrast); `offline.py` now asserts the tree image loads offline.

@@ -1790,6 +1790,7 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
 
   <!-- STEP: PIN LOCK (returning user): brand landing -> "PIN Login" tile -> keypad sheet -->
   <div id="auth-pin" class="pin-box lk" style="display:none">
+    <div class="lk-tree" aria-hidden="true"></div>
     <div class="lk-top">
       <img class="lk-logo" src="icon-192.png" alt="" width="92" height="92">
       <div class="pin-title lk-brand">FIN<b>UITY</b></div>
@@ -3430,5 +3431,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeGuestSheet();}});
 </script>
+<script src="lock-fin.js"></script>
 </body>
 </html>

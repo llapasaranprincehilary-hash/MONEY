@@ -247,3 +247,37 @@ body:not(.light) .hs{--hill:color-mix(in oklab,var(--accent) 28%,var(--bg));--bu
 @keyframes lkRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes lkFade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#auth-pin.lk .lk-top,#auth-pin.lk .lk-stage,#auth-pin.lk .lk-links,#auth-pin.lk .lk-ver{animation:none!important}}
+
+
+/* ══ Seasonal lock screen (Dec 1 - Jan 6; see finLockSeason() in app.js) ══ */
+.lk-tree{display:none}
+#auth-pin.lk-xmas{background:#0b4a30}
+#auth-pin.lk-xmas:before,#auth-pin.lk-xmas:after{display:none}
+#auth-pin.lk-xmas .lk-top{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:12px;width:100%;margin-top:5vh}
+#auth-pin.lk-xmas .lk-logo{width:clamp(60px,11vh,96px)}
+#auth-pin.lk-xmas .lk-brand{text-align:left;font-size:clamp(30px,5.4vh,44px);line-height:1.02;letter-spacing:0;margin:0}
+#auth-pin.lk-xmas .lk-brand:before{content:"Merry";display:block}
+#auth-pin.lk-xmas .lk-tag,#auth-pin.lk-xmas .lk-av{display:none}
+#auth-pin.lk-xmas .lk-pill{grid-column:1/-1;justify-self:center;margin-top:4vh;padding:clamp(11px,2.2vh,19px) 38px;font-size:clamp(20px,3.2vh,27px);background:#b4ef3e}
+#auth-pin.lk-xmas .lk-stage{max-width:430px;margin-top:0}
+#auth-pin.lk-xmas .lk-stage:before{content:"";position:absolute;inset:0 0 6px;background:url('lock-tree.svg') center bottom/contain no-repeat}
+#auth-pin.lk-xmas .lk-art{position:absolute;left:50%;bottom:161px;width:136px;transform:translateX(-50%);pointer-events:none;z-index:1}
+#auth-pin.lk-xmas .lk-tile{margin:0 0 6px;width:166px;height:172px;justify-content:center;gap:20px;border-radius:16px}
+#auth-pin.lk-xmas .lk-grid{width:68px;height:68px}
+#auth-pin.lk-xmas .lk-link{font-size:18px}
+#auth-pin.lk-xmas .lk-ver{color:rgba(255,255,255,.65)}
+@media(max-height:620px){#auth-pin.lk-xmas .lk-art{display:none}#auth-pin.lk-xmas .lk-tile{height:112px;gap:10px}#auth-pin.lk-xmas .lk-grid{width:46px;height:46px}}
+
+/* ══ Fin on the lock screen: peeks, then covers his eyes while you type ══ */
+.lk-art svg.lkfin{width:100%;max-height:200px;height:auto;animation:lkPeek 4.5s ease-in-out infinite}
+.lkfin .finc-hand{animation:none!important;transform-box:fill-box;transform-origin:center;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.lkfin .finc-hand-l{transform:translate(-8px,6px) scale(.55)}
+.lkfin .finc-hand-r{transform:translate(8px,6px) scale(.55)}
+.lkfin.cover .finc-hand{transform:none}
+@keyframes lkPeek{0%,100%{transform:translateY(12%)}15%,58%{transform:none}68%{transform:rotate(-7deg)}80%{transform:rotate(7deg)}90%{transform:translateY(3%)}}
+#auth-pin .lk-peek{position:absolute;left:50%;width:144px;height:144px;margin-left:-72px;z-index:4;pointer-events:none;opacity:0;transform:translateY(70%);transition:transform .2s ease,opacity .15s ease}
+#auth-pin.lk-open .lk-peek{opacity:1;transform:none;transition:transform .45s .25s cubic-bezier(.3,1.5,.5,1),opacity .1s .25s}
+.lk-peek svg{width:100%;height:100%}
+#auth-pin.lk-open .lk-pill{opacity:0}
+body:has(#auth-overlay.lk-mode:not([style*="display: none"])) #fin-pet-root,body:has(#auth-overlay.lk-mode:not([style*="display: none"])) #fin-pet-root *{visibility:hidden!important}
+@media(prefers-reduced-motion:reduce){.lk-art svg.lkfin{animation:none}.lkfin .finc-hand,#auth-pin .lk-peek{transition:none!important}}
