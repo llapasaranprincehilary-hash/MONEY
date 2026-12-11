@@ -261,6 +261,7 @@
     applySavedPosition();
   }
 
+  window.finSpriteMarkup = buildSprite;   // reused by lock-fin.js
   function buildSprite(){
     // Fin is a pixel-art coin wearing a graduation cap. The art lives in the
     // small pixel maps below (32x32 grid, one character = one pixel, '.' =
