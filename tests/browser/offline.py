@@ -15,7 +15,7 @@ async def main():
         await ctx.add_init_script("if(!localStorage.getItem('kwentadoV1')){localStorage.setItem('kwentadoV1',%s);localStorage.setItem('mtTutDone','1');}"%json.dumps(json.dumps(boot.seed())))
         pg=await ctx.new_page(); pg.set_default_timeout(6000)
         await pg.goto('http://localhost:8797/index.html'); await pg.wait_for_timeout(4500)
-        info=await pg.evaluate("""(async()=>{const k=await caches.keys();const c=await caches.open(k.find(n=>/shell/.test(n)));const reqs=(await c.keys()).map(r=>r.url);return {cache:k,count:reqs.length,has:['finuity-update.js','hero-scene.css','vip-academy.js','consistency.css','tutorial-1.jpg','learn-images.js'].map(f=>[f,reqs.some(u=>u.includes(f))])}})()""")
+        info=await pg.evaluate("""(async()=>{const k=await caches.keys();const c=await caches.open(k.find(n=>/shell/.test(n)));const reqs=(await c.keys()).map(r=>r.url);return {cache:k,count:reqs.length,has:['finuity-update.js','hero-scene.css','lock-tree.svg','vip-academy.js','consistency.css','tutorial-1.jpg','learn-images.js'].map(f=>[f,reqs.some(u=>u.includes(f))])}})()""")
         print('PRECACHE',json.dumps(info),flush=True)
         await ctx.set_offline(True); await pg.reload(); await pg.wait_for_timeout(2500)
         try:
@@ -24,6 +24,7 @@ async def main():
             r=await pg.evaluate("({offline:!navigator.onLine,hero:!!document.querySelector('.hs-card'),hill:!!document.querySelector('.hs-hill'),fin:!!document.getElementById('fin-pet-root')})")
             await pg.evaluate("show('learn')"); await pg.wait_for_timeout(900)
             r['learnPictures']=await pg.evaluate("(async()=>{const imgs=[...document.querySelectorAll('.lrn-scard-img img,#lrn-bg-img')];await Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r})));return imgs.filter(i=>i.naturalWidth>0).length+'/'+imgs.length})()")
+            r['treeImageOffline']=await pg.evaluate("new Promise(res=>{const i=new Image();i.onload=()=>res(i.naturalWidth>0);i.onerror=()=>res(false);i.src='lock-tree.svg?offline-check='+Date.now()})")
             print('OFFLINE',json.dumps(r),flush=True)
         except Exception as e: print('OFFLINE FAILED',str(e)[:200],flush=True)
         await b.close()
