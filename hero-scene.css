@@ -14,8 +14,21 @@ body:not(.light) .hs{--hill:color-mix(in oklab,var(--accent) 28%,var(--bg));--bu
 
 /* stage: Fin + bubble over the hill */
 .hs-stage{position:relative;display:grid;grid-template-columns:calc(var(--fin-dock) + 16px) minmax(0,1fr);column-gap:10px;align-items:end;padding:24px 0 0}
-.hs-hill{position:absolute;left:0;right:0;bottom:-14px;width:100%;height:calc(var(--fin-dock) + 16px);z-index:0;pointer-events:none}
-.hs-hill path{fill:var(--hill)}
+.hs-hill{position:absolute;left:0;bottom:-14px;width:min(100%,520px);aspect-ratio:400/120;height:auto;z-index:0;pointer-events:none}
+/* a solid hillside: light from the upper left, shaded slopes, cast shadows, grass relief */
+.hs{--sf1:#c6dcc8;--sf2:#a9c8b3;--sl:#a9d46a;--sm:#6fae4a;--ss:#3f8a3c;--sd:#276a34;--sw:#fff6c9;--sk:#0b2a1a;--bl:#d9e88a;--bm:#8cb540;--bd:#4d7a22;--cfar:#b6cfc0;--cfar2:#98b9a6;--rim:#d6ee86;--pa:#e6cb98;--pb:#bfa06a;--rkl:#cfc9bb;--rkd:#8e897b;--tr:#7b5a33;--cl:#b9de72;--cm:#6fae4a;--cd:#3a7a38;--pine:#2f6b40;--gb1:#2f6f34;--gb2:#5b9a3f;--gb3:#9fd05a;--nd:#5d8a24}
+body:not(.light) .hs{--sf1:#2c4638;--sf2:#223a2e;--sl:#5f8f3a;--sm:#3d6e32;--ss:#28522e;--sd:#1a3b22;--sw:#d8e8a0;--sk:#000;--bl:#8fb04a;--bm:#5f8a30;--bd:#33551c;--cfar:#304b3d;--cfar2:#263f33;--rim:#8fb85a;--pa:#7d6a47;--pb:#4f4128;--rkl:#7c786e;--rkd:#4a4740;--tr:#5a4226;--cl:#7aa84a;--cm:#4a7d36;--cd:#2b5a2e;--pine:#1f4a2e;--gb1:#1d4a26;--gb2:#356c2c;--gb3:#5a9140;--nd:#3d5f1a}
+.hs-hill .sf1{stop-color:var(--sf1)}.hs-hill .sf2{stop-color:var(--sf2)}.hs-hill .sl{stop-color:var(--sl)}.hs-hill .sm{stop-color:var(--sm)}.hs-hill .ss{stop-color:var(--ss)}.hs-hill .sd{stop-color:var(--sd)}.hs-hill .sw{stop-color:var(--sw)}.hs-hill .sk{stop-color:var(--sk)}.hs-hill .bl{stop-color:var(--bl)}.hs-hill .bm{stop-color:var(--bm)}.hs-hill .bd{stop-color:var(--bd)}
+.hs-hill .cfar{fill:var(--cfar)}.hs-hill .cfar2{fill:var(--cfar2)}
+.hs-hill .relief{fill:#fff;mix-blend-mode:multiply;opacity:.4}body:not(.light) .hs-hill .relief{opacity:.55}
+.hs-hill .hrim{stroke:var(--rim);stroke-width:1.7;stroke-linecap:round;opacity:.8}.hs-hill .hrim2{stroke:var(--rim);stroke-width:1.1;opacity:.5}
+.hs-hill .cast{fill:#0b2a1a;opacity:.22}
+.hs-hill .pbank{stroke:var(--pb);stroke-width:7.4;stroke-linecap:round;opacity:.7}.hs-hill .path{stroke:var(--pa);stroke-width:5.6;stroke-linecap:round}.hs-hill .phl{stroke:#fff;stroke-width:.9;opacity:.4;stroke-linecap:round}.hs-hill .peb{fill:var(--rkd)}
+.hs-hill .rk-d{fill:var(--rkd)}.hs-hill .rk-l{fill:var(--rkl)}
+.hs-hill .trk{fill:var(--tr)}.hs-hill .cl{fill:var(--cl)}.hs-hill .cm{fill:var(--cm)}.hs-hill .cd{fill:var(--cd)}.hs-hill .pine{fill:var(--pine)}
+.hs-hill .nd{fill:var(--nd)}.hs-hill .lf{fill:var(--cm);stroke:var(--cd);stroke-width:.4}
+.hs-hill .gb1{stroke:var(--gb1);stroke-width:.9;stroke-linecap:round}.hs-hill .gb2{stroke:var(--gb2);stroke-width:.9;stroke-linecap:round}.hs-hill .gb3{stroke:var(--gb3);stroke-width:.8;stroke-linecap:round}
+.hs-hill .stem{stroke:var(--gb1);stroke-width:.6}.hs-hill .fl1{fill:#ffd85a}.hs-hill .fl2{fill:#fff}.hs-hill .fl3{fill:#ff9fb3}.hs-hill .fc{fill:#d98a1a}
 
 /* Fin's seat: his lower 28% sits behind the card (the pet layer is clipped to match, see below) */
 .hs .snap-fin-slot{position:relative;z-index:1;grid-column:1;margin-left:16px;width:var(--fin-dock);height:var(--fin-dock);margin-bottom:calc(var(--fin-dock) * -.12)}

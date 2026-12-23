@@ -11,7 +11,7 @@
    CACHE_NAME — so an unchanged cache name means old, stale assets (icons
    included) can keep being served indefinitely even after you replace the
    underlying files. */
-const CACHE_NAME = 'finuity-shell-v103';
+const CACHE_NAME = 'finuity-shell-v113';
 
 // Small JSON the page writes (reminder time, last logged day) so a background reminder can run with the app closed.
 const LIFE_CACHE = 'finuity-life-data';
@@ -44,6 +44,8 @@ const APP_SHELL = [
   './money-tree-bg.svg',
   './lock-tree.svg',
   './lock-fin.js',
+  './goals-jar.js',
+  './goals-jar.css',
   './finuity-update.js',
   './consistency.css',
   './vip.css',

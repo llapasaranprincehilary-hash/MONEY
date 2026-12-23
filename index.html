@@ -1553,6 +1553,7 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
  .fb-name{background-image:none}
 }
 </style>
+<link rel="stylesheet" href="goals-jar.css">
 </head>
 <body>
 <div id="fin-auth-boot" role="status" aria-live="polite" aria-label="Loading Finuity"><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -2025,6 +2026,9 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
       <!-- 3. Only if someone owes / is owed -->
       <div id="dash-owed"></div>
 
+      <!-- 3b. Savings jars -->
+      <div id="dash-goals"></div>
+
       <!-- 4. Details, one at a time -->
       <div class="card" id="dash-tabs-card">
         <div class="dash-tabs" role="tablist">
@@ -2280,6 +2284,9 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
       <div class="page-sub">Set a monthly budget and track savings goals</div>
     </div>
 
+    <!-- YOUR JARS (first: they are what you come here for) -->
+    <div class="goals-grid" id="goals-list"></div>
+
     <!-- MONTHLY BUDGET -->
     <div class="card" data-tour="budget-card">
       <div class="card-hd"><div class="card-title">Monthly Spend Limit</div></div>
@@ -2293,23 +2300,8 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
     </div>
 
     <!-- SAVINGS GOALS -->
-    <div class="card">
-      <div class="card-hd"><div class="card-title">Add Savings Goal</div></div>
-      <div class="form-row">
-        <div class="form-group"><label for="goal-name">Goal Name</label><input type="text" id="goal-name" placeholder="e.g. New Laptop, Emergency Fund..."></div>
-        <div class="form-group"><label for="goal-target">Target Amount (<span class="cur-sym">₱</span>)</label><input type="number" id="goal-target" placeholder="0.00" min="0" step="0.01"></div>
-      </div>
-      <div class="form-row">
-        <div class="form-group"><label for="goal-saved">Amount Saved So Far (<span class="cur-sym">₱</span>)</label><input type="number" id="goal-saved" placeholder="0.00" min="0" step="0.01"></div>
-        <div class="form-group"><label for="goal-note">Note (optional)</label><input type="text" id="goal-note" placeholder="Why this goal?"></div>
-      </div>
-      <button class="btn btn-primary" style="width:100%;padding:13px 20px;font-size:15px;margin-top:4px" onclick="addGoal()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add Goal
-      </button>
-    </div>
+    <div class="card" id="goal-form-card"></div>
 
-    <div class="goals-grid" id="goals-list"></div>
   </div>
 
   <!-- ══ SETTINGS ══ -->
@@ -3431,6 +3423,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeGuestSheet();}});
 </script>
+<script src="goals-jar.js"></script>
 <script src="lock-fin.js"></script>
 </body>
 </html>

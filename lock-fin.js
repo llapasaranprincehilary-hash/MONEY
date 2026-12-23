@@ -2,13 +2,23 @@
   const box=document.getElementById('auth-pin'),sheet=document.getElementById('lk-sheet');
   const peek=document.createElement('div');peek.className='lk-peek';peek.setAttribute('aria-hidden','true');
   box.appendChild(peek);
-  function place(){const h=sheet.offsetHeight,H=box.clientHeight,top=innerWidth>=700?(H-h)/2:H-h;peek.style.bottom=(H-top-18)+'px';peek.style.visibility=top<110?'hidden':'';}
+  function place(){
+    const h=sheet.offsetHeight,H=box.clientHeight,top=innerWidth>=700?(H-h)/2:H-h;
+    // Fin only uses the free space between the logo/wordmark and the sheet: shrink him to fit, hide him if there is too little
+    const bt=box.getBoundingClientRect().top;let floor=0;
+    box.querySelectorAll('.lk-logo,.lk-brand').forEach(e=>{floor=Math.max(floor,e.getBoundingClientRect().bottom-bt);});
+    const size=Math.min(144,Math.floor(top-18-floor-6));
+    peek.style.bottom=(H-top-18)+'px';
+    if(size<64){peek.style.visibility='hidden';return;}
+    peek.style.visibility='';peek.style.width=peek.style.height=size+'px';peek.style.marginLeft=(-size/2)+'px';
+  }
   new MutationObserver(()=>{if(box.classList.contains('lk-open'))place();}).observe(box,{attributes:true,attributeFilter:['class']});
   addEventListener('resize',place);
   let fins=[];
+  let tries=0;
   function mount(){
     const art=document.getElementById('lk-art');
-    if(!window.finSpriteMarkup||!art)return setTimeout(mount,200);
+    if(!window.finSpriteMarkup||!art)return tries++<100?setTimeout(mount,200):null;   // give up after ~20 s instead of polling forever
     fins=[art,peek].map(host=>{
       host.innerHTML=window.finSpriteMarkup();const c=host.firstChild;c.removeAttribute('id');c.setAttribute('class','finc lkfin');c.dataset.anim='idle';c.setAttribute('viewBox','0 0 32 32');
       const spin=c.querySelector('.finc-spin');c.querySelectorAll('.finc-hand').forEach(h=>{
@@ -24,6 +34,6 @@
   window.updatePinDots=function(){dots();const typing=pinBuffer.length>0;fins.forEach(f=>f.classList.toggle('cover',typing));if(typing)mood('idle');};
   new MutationObserver(()=>{if(/Incorrect|Too many/.test(document.getElementById('pin-error').textContent)){mood('sad');setTimeout(()=>mood('idle'),1500);}})
     .observe(document.getElementById('pin-error'),{childList:true});
-  setInterval(()=>{if(fins[0]&&fins[0].dataset.anim==='idle'){mood('blink');setTimeout(()=>mood('idle'),170);}},3200);
+  setInterval(()=>{if(box.style.display==='none')return;if(fins[0]&&fins[0].dataset.anim==='idle'){mood('blink');setTimeout(()=>mood('idle'),170);}},3200);
   mount();
 })();
