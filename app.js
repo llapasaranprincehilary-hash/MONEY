@@ -277,6 +277,7 @@ function normalizeState(raw){
   out.expenses.forEach(e=>{if(typeof e.desc!=='string')e.desc=String(e.desc==null?'':e.desc);});
   out.loans.forEach(l=>{if(typeof l.name!=='string')l.name=String(l.name==null?'':l.name);});
   out.goals.forEach(g=>{g.skip=Array.isArray(g.skip)?g.skip.map(Number).filter(n=>n>=0&&n<=6):[];g.log=Array.isArray(g.log)?g.log.filter(x=>x&&Number(x.a)>0).map(x=>({t:String(x.t||''),a:Number(x.a)})):[];g.due=/^\d{4}-\d\d-\d\d$/.test(g.due||'')?g.due:'';g.wal=typeof g.wal==='string'?g.wal:'';g.photo=/^data:image\//.test(g.photo||'')?g.photo:'';});
+  out.transfers=Array.isArray(out.transfers)?out.transfers.filter(t=>t&&typeof t==='object'&&Number(t.amount)>0).slice(-200).map(t=>({id:String(t.id||uid()),date:/^\d{4}-\d\d-\d\d$/.test(t.date||'')?t.date:today(),mode:t.mode==='friend'?'friend':'own',from:String(t.from||''),fromLabel:String(t.fromLabel||'').slice(0,60),to:String(t.to||''),toLabel:String(t.toLabel||'').slice(0,60),amount:Number(t.amount),fee:Math.max(0,Number(t.fee)||0),inside:!!t.inside,note:String(t.note||'').slice(0,80),payback:!!t.payback,loanId:t.loanId,expenseId:t.expenseId,feeExpenseId:t.feeExpenseId})):[];
   out.goalsDone=Array.isArray(out.goalsDone)?out.goalsDone.filter(x=>x&&typeof x==='object').slice(-50):[];
   out.goals.forEach(g=>{if(typeof g.name!=='string')g.name=String(g.name==null?'':g.name);});
   out.budgetLimit=Math.max(0,Number(out.budgetLimit)||0);
@@ -1914,6 +1915,7 @@ function renderBalances(){
     nwRows.innerHTML=wallets.map(w=>`<div class="row"><span class="lbl" style="display:inline-flex;align-items:center;gap:9px">${walDot(w)}${esc(w.label)}</span><span class="val ap">${fmtBal(w.balance)}</span></div>`).join('');
   }
   document.getElementById('nw-total').innerHTML=fmtBal(total);
+  if(window.FinTransfer)FinTransfer.render();
   // update expense source dropdown
   const expSrc=document.getElementById('exp-source');
   if(expSrc){
@@ -4233,7 +4235,7 @@ function clearAndResetAccount(){
   if(errEl)errEl.textContent='';
   mtConfirm('This account has no recovery question, so there\'s no way to verify your PIN. This will permanently delete ALL your data (income, expenses, loans, goals, wallet balances) and reset the account so you can start fresh. This cannot be undone.','⚠️','Yes, Clear Everything','var(--red)').then(ok=>{
     if(!ok)return;
-    state.income=[];state.expenses=[];state.loans=[];state.goals=[];state.goalsDone=[];state.budgetLimit=0;
+    state.income=[];state.expenses=[];state.loans=[];state.goals=[];state.goalsDone=[];state.transfers=[];state.budgetLimit=0;
     state.wallets.forEach(w=>{w.balance=0;w.updated=today();});
     state.username='';state.pin='';state.pinHash='';state.pinSalt='';bioClear();
     state.securityQuestion='';state.securityAnswer='';state.securityAnswerHash='';state.securityAnswerSalt='';
@@ -4353,7 +4355,7 @@ function clearPinBackspace(){clearPinBuf=clearPinBuf.slice(0,-1); updateClearDot
 function updateClearDots(){for(let i=0;i<4;i++){const d=document.getElementById('cpd'+i);if(d)d.className='pin-dot'+(i<clearPinBuf.length?' filled':'');}}
 function cancelClearConfirm(){document.getElementById('auth-overlay').style.display='none'; clearPinBuf='';}
 function doActualClear(){
-  state.income=[];state.expenses=[];state.loans=[];state.goals=[];state.goalsDone=[];state.budgetLimit=0;
+  state.income=[];state.expenses=[];state.loans=[];state.goals=[];state.goalsDone=[];state.transfers=[];state.budgetLimit=0;
   // Reset all wallet balances to 0
   state.wallets.forEach(w=>{w.balance=0;w.updated=today();});
   save();scheduleRender();toast('All data cleared');

@@ -1554,6 +1554,7 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
 }
 </style>
 <link rel="stylesheet" href="goals-jar.css">
+<link rel="stylesheet" href="transfer.css">
 </head>
 <body>
 <div id="fin-auth-boot" role="status" aria-live="polite" aria-label="Loading Finuity"><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -2122,7 +2123,9 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
       <div class="page-sub">Manage your wallets and update balances anytime</div>
     </div>
     <div id="vip-meter"></div>
+    <div class="xf-bar"><button type="button" class="btn btn-primary" onclick="FinTransfer.open(null,this)">⇄ Transfer money</button></div>
     <div class="wc-grid" id="balance-cards"></div>
+    <div id="xf-history"></div>
     <div class="card">
       <div class="card-hd"><div class="card-title">Net Worth</div></div>
       <div id="nw-rows"></div>
@@ -3424,6 +3427,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeGuestSheet();}});
 </script>
 <script src="goals-jar.js"></script>
+<script src="transfer.js"></script>
 <script src="lock-fin.js"></script>
 </body>
 </html>
