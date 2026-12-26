@@ -78,3 +78,13 @@ body:not(.light) .gj-slot-n{color:#e8d9c2}
 .gj-card,.gj-body{min-width:0}
 .gj-more{min-height:40px;padding:10px 8px}
 .gj-card .gj-act input{min-width:64px}   /* the amount box never collapses */
+
+.gj-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.gj-head .goal-name{min-width:0;overflow-wrap:anywhere}
+.gj-edit{background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;white-space:nowrap}.gj-edit:hover{border-color:var(--accent)}.gj-edit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gj-top{grid-column:1/-1;display:flex;justify-content:flex-end}
+.gj-ed-sh{text-align:left;max-height:92vh}.gj-ed-sh .form-group{margin-bottom:12px}.gj-ed-row{display:flex;gap:10px;margin-top:10px}.gj-ed-row .btn{flex:1}.gj-del{color:var(--red);border-color:var(--red)}
+.gj-ed .gj-pick img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+
+.gj-ed [hidden]{display:none!important}
+.gj-ed-actions{position:sticky;bottom:-22px;margin:8px -20px -22px;padding:12px 20px calc(18px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
+.gj-ed-actions .gj-ed-row{margin-top:8px}

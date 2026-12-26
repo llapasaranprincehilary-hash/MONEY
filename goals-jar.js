@@ -1,7 +1,7 @@
 /* Savings jars: goals with a deadline, a wallet, a photo or a jar that fills with coins (small deposits) and bills (big ones). */
 (function(){
   'use strict';
-  var gjSeq=0,NAVY='#17236b',DAYS=['S','M','T','W','T','F','S'],prev={},editing=null,photoData='';
+  var gjSeq=0,NAVY='#17236b',DAYS=['S','M','T','W','T','F','S'],prev={};
   function $(i){return document.getElementById(i);}
   function walOf(g){return (state.wallets||[]).find(function(w){return w.id===g.wal;});}
   function reserved(wid,skipId){return (state.goals||[]).reduce(function(a,g){return a+(g.wal===wid&&g.id!==skipId?g.saved:0);},0);}
@@ -76,17 +76,17 @@
     var pct=g.target>0?Math.min(100,Math.round(g.saved/g.target*100)):0,w=walOf(g),art=g.photo
       ?'<div class="gj-photo"><img alt="" src="'+g.photo+'" style="filter:grayscale('+(1-pct/100).toFixed(2)+') brightness('+(.75+pct/400)+')"><div class="gj-pct">'+pct+'%</div></div>'
       :'<div class="gj-art">'+jar(g,132)+'</div>';
-    return '<div class="goal-card gj-card'+(g.photo?' has-photo':'')+'">'+art+'<div class="gj-body"><div class="goal-name">'+esc(g.name)+'</div>'
+    return '<div class="goal-card gj-card'+(g.photo?' has-photo':'')+'">'+art+'<div class="gj-body"><div class="gj-head"><div class="goal-name">'+esc(g.name)+'</div><button type="button" class="gj-edit" data-gid="'+g.id+'" onclick="FinJars.openEdit('+g.id+',this)" aria-label="Edit '+escAttr(g.name)+'">✎ Edit</button></div>'
       +'<div class="goal-meta">'+(w?'In '+esc(w.label)+' · ':'')+(g.due?'by '+niceDate(g.due):'no date')+(g.note?' · '+esc(g.note):'')+'</div>'
       +'<div class="gj-amt"><span class="goal-saved">'+fmtBal(g.saved)+'</span><span class="goal-target"> of '+fmtBal(g.target)+(g.photo?'':' · '+pct+'%')+'</span></div>'+plan(g)+short(g)
       +'<div class="gj-act"><input type="number" id="gs-'+g.id+'" placeholder="0.00" min="0" inputmode="decimal" aria-label="Amount to add to '+escAttr(g.name)+'">'
       +'<button class="btn btn-primary btn-sm" onclick="addToGoal('+g.id+')">+ Add</button>'
-      +'<button type="button" class="row-more" aria-label="More actions" aria-haspopup="menu" onclick="rowMenu(event,\'goal\','+g.id+')">'+FinIcons.ic('more')+'</button></div>'
+      +'</div>'
       +(g.saved>0?'<button type="button" class="gj-pay" onclick="FinJars.payout('+g.id+')">Pay out '+fmtBal(g.saved)+(w?' from '+esc(w.label):'')+'</button>':'')+'</div></div>';
   }
   function renderList(el){
-    initForm();var gs=state.goals||[],dn=state.goalsDone||[];
-    el.innerHTML=(gs.length?gs.map(card).join(''):'<div class="card" style="grid-column:1/-1"><div class="empty"><div class="gj-art" style="margin:0 auto">'+jar({id:1,name:'First jar',target:1,saved:0},120)+'</div><div class="empty-title">No jars yet</div><div class="empty-sub">Pick something to save for, set a date, and watch the jar fill.</div></div></div>')
+    initForm();syncWallets('goal-');var gs=state.goals||[],dn=state.goalsDone||[];
+    el.innerHTML=(gs.length?'<div class="gj-top"><button type="button" class="btn btn-sm" onclick="FinJars.newJar()">+ New jar</button></div>'+gs.map(card).join(''):'<div class="card" style="grid-column:1/-1"><div class="empty"><div class="gj-art" style="margin:0 auto">'+jar({id:1,name:'First jar',target:1,saved:0},120)+'</div><div class="empty-title">No jars yet</div><div class="empty-sub">Pick something to save for, set a date, and watch the jar fill.</div></div></div>')
       +(dn.length?'<div class="card gj-done" style="grid-column:1/-1"><div class="card-title" style="margin-bottom:6px">Completed</div>'+dn.slice().reverse().map(function(d){return '<div class="gj-done-row"><span>✓ '+esc(d.name)+(d.note?' · '+esc(d.note):'')+'</span><span>'+fmtBal(d.amount)+' · '+fmtDate(d.date)+'</span></div>';}).join('')+'</div>':'');
   }
   function dailyTotal(){return (state.goals||[]).reduce(function(a,g){var i=info(g);return a+(i.daily?Math.ceil(i.daily):0);},0);}
@@ -124,7 +124,7 @@
       +'<h2 id="gj-sh-t" class="gj-sh-t">'+esc(g.name)+'</h2><div class="goal-meta">'+(w?'In '+esc(w.label)+' · ':'')+(g.due?'by '+niceDate(g.due):'no date')+(g.note?' · '+esc(g.note):'')+'</div>'
       +'<div class="gj-amt" style="font-size:14px"><span class="goal-saved">'+fmtBal(g.saved)+'</span><span class="goal-target"> of '+fmtBal(g.target)+' · '+pct+'%</span></div>'+plan(g)
       +'<div class="gj-act"><input type="number" id="gj-sh-in" min="0" inputmode="decimal" placeholder="0.00" aria-label="Amount to add to '+escAttr(g.name)+'"><button type="button" class="btn btn-primary btn-sm" onclick="FinJars.sheetAdd()">+ Add</button></div>'
-      +'<div class="gj-sh-links">'+(g.saved>0?'<button type="button" class="gj-pay" onclick="FinJars.sheetPay()">Pay out '+fmtBal(g.saved)+'</button>':'')+'<button type="button" class="gj-pay" onclick="FinJars.sheetEdit()">Edit in Goals</button></div>';
+      +'<div class="gj-sh-links">'+(g.saved>0?'<button type="button" class="gj-pay" onclick="FinJars.sheetPay()">Pay out '+fmtBal(g.saved)+'</button>':'')+'<button type="button" class="gj-pay" onclick="FinJars.sheetEdit()">Edit jar</button></div>';
     if($('gj-sh-in')){$('gj-sh-in').value=typed;if(hadFocus||!document.activeElement||document.activeElement===document.body)$('gj-sh-in').focus();}
   }
   function onEsc(e){if(e.key==='Escape'){e.preventDefault();closeSheet();}}
@@ -135,7 +135,7 @@
   }
   function sheetAdd(){var i=$('gj-sh-in'),id=sheetId;if(id==null)return;var before=(state.goals.find(function(x){return x.id===id;})||{}).saved;add(id,i&&i.value);if($('gj-sh-in')&&(state.goals.find(function(x){return x.id===id;})||{}).saved!==before)$('gj-sh-in').value='';}
   function sheetPay(){var id=sheetId;closeSheet(true);payout(id);}
-  function sheetEdit(){var id=sheetId;closeSheet(true);show('goals');setTimeout(function(){edit(id);},60);}
+  function sheetEdit(){var id=sheetId,op=sheetOpener;closeSheet(true);openEdit(id,op);}
   function newJar(){show('goals');setTimeout(function(){var n=$('goal-name');if(n){n.scrollIntoView({behavior:'smooth',block:'center'});n.focus();}},120);}
   function deposit(g,v){
     if(g.wal){var f=free(g.wal,g.id);if(v>f){toast('Only '+fmt(Math.max(0,f))+' in '+walOf(g).label+' is not set aside yet','error');return false;}}
@@ -158,50 +158,90 @@
     state.goals=state.goals.filter(function(x){return x.id!==id;});(state.goalsDone=state.goalsDone||[]).push({id:g.id,name:g.name,amount:g.saved,target:g.target,date:today(),wal:g.wal||'',note:g.note||''});save();
     if(window.renderAfterExpense)renderAfterExpense();renderAfterGoal();toast('Paid out ✓ '+g.name);
   }
+  /* ---- one set of fields, used by the Add form (prefix goal-) and the Edit panel (prefix ge-) ---- */
+  var photos={},editId=null,editOpener=null;
+  function fieldsHTML(p){
+    return '<div class="form-row"><div class="form-group"><label for="'+p+'name">Goal Name</label><input type="text" id="'+p+'name" maxlength="60" placeholder="e.g. Trip to Siargao, Office chair"></div><div class="form-group"><label for="'+p+'target">Target (<span class="cur-sym">₱</span>)</label><input type="number" id="'+p+'target" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div></div>'
+     +'<div class="form-row"><div class="form-group"><label for="'+p+'due">Deadline (optional)</label><input type="date" id="'+p+'due"></div><div class="form-group"><label for="'+p+'wal">Keep the money in</label><select id="'+p+'wal"></select></div></div>'
+     +'<div class="form-row"><div class="form-group"><label for="'+p+'saved">Saved so far (<span class="cur-sym">₱</span>)</label><input type="number" id="'+p+'saved" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div><div class="form-group"><label for="'+p+'note">Purpose (optional)</label><input type="text" id="'+p+'note" maxlength="80" placeholder="Why this goal?"></div></div>'
+     +'<div class="form-group"><label id="'+p+'skip-l">No-deposit days</label><div class="gj-days" id="'+p+'skip" role="group" aria-labelledby="'+p+'skip-l">'+DAYS.map(function(d,i){return '<button type="button" aria-pressed="false" aria-label="'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]+'" data-d="'+i+'" onclick="this.setAttribute(\'aria-pressed\',this.getAttribute(\'aria-pressed\')!==\'true\')">'+d+'</button>';}).join('')+'</div><small class="gj-hint">The daily amount goes up on the days you do deposit, and drops when you deposit big.</small></div>'
+     +'<div class="form-group"><label>Photo (optional, otherwise a jar)</label><div class="gj-pick"><label class="btn btn-sm" for="'+p+'photo">Choose photo</label><input type="file" id="'+p+'photo" accept="image/*" hidden onchange="FinJars.pick(this,\''+p+'\')"><img id="'+p+'photo-prev" alt="Chosen photo" hidden><button type="button" class="btn btn-sm" id="'+p+'photo-x" hidden onclick="FinJars.pick(null,\''+p+'\')">Remove</button></div></div>';
+  }
   function initForm(){
     var h=$('goal-form-card');if(!h||h.dataset.ready)return;h.dataset.ready=1;
-    h.innerHTML='<div class="card-hd"><div class="card-title" id="gf-title">Add Savings Goal</div></div>'
-     +'<div class="form-row"><div class="form-group"><label for="goal-name">Goal Name</label><input type="text" id="goal-name" placeholder="e.g. Trip to Siargao, Office chair"></div><div class="form-group"><label for="goal-target">Target (<span class="cur-sym">₱</span>)</label><input type="number" id="goal-target" min="0" step="0.01" placeholder="0.00"></div></div>'
-     +'<div class="form-row"><div class="form-group"><label for="goal-due">Deadline (optional)</label><input type="date" id="goal-due"></div><div class="form-group"><label for="goal-wal">Keep the money in</label><select id="goal-wal"></select></div></div>'
-     +'<div class="form-row"><div class="form-group"><label for="goal-saved">Saved so far (<span class="cur-sym">₱</span>)</label><input type="number" id="goal-saved" min="0" step="0.01" placeholder="0.00"></div><div class="form-group"><label for="goal-note">Purpose (optional)</label><input type="text" id="goal-note" placeholder="Why this goal?"></div></div>'
-     +'<div class="form-group"><label>No-deposit days</label><div class="gj-days" id="goal-skip">'+DAYS.map(function(d,i){return '<button type="button" aria-pressed="false" data-d="'+i+'" onclick="this.setAttribute(\'aria-pressed\',this.getAttribute(\'aria-pressed\')!==\'true\')">'+d+'</button>';}).join('')+'</div><small class="gj-hint">The daily amount goes up on the days you do deposit, and drops when you deposit big.</small></div>'
-     +'<div class="form-group"><label>Photo (optional, otherwise a jar)</label><div class="gj-pick"><label class="btn btn-sm" for="goal-photo">Choose photo</label><input type="file" id="goal-photo" accept="image/*" hidden onchange="FinJars.pick(this)"><img id="goal-photo-prev" alt="" hidden><button type="button" class="btn btn-sm" id="goal-photo-x" hidden onclick="FinJars.pick(null)">Remove</button></div></div>'
-     +'<button class="btn btn-primary" id="gf-save" style="width:100%;padding:13px 20px;font-size:15px;margin-top:4px" onclick="addGoal()">Add Goal</button><button class="btn" id="gf-cancel" hidden style="width:100%;margin-top:8px" onclick="FinJars.edit(null)">Cancel</button>';
-    syncWallets();
+    h.innerHTML='<div class="card-hd"><div class="card-title" id="gf-title">Add Savings Goal</div></div>'+fieldsHTML('goal-')
+     +'<button class="btn btn-primary" id="gf-save" style="width:100%;padding:13px 20px;font-size:15px;margin-top:4px" onclick="addGoal()">Add Goal</button>';
+    syncWallets('goal-');
   }
-  function syncWallets(){var s=$('goal-wal');if(!s)return;var c=s.value;s.innerHTML='<option value="">No specific wallet</option>'+(state.wallets||[]).map(function(w){return '<option value="'+w.id+'">'+esc(w.label)+' ('+(state.hideBalances?'•••':fmt(Math.max(0,free(w.id,editing))))+' free)</option>';}).join('');s.value=c;}
-  function pick(inp){
-    var f=inp&&inp.files&&inp.files[0];if(!f){photoData='';ui();return;}
-    var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var m=360,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);photoData=c.toDataURL('image/jpeg',.62);URL.revokeObjectURL(u);ui();};im.src=u;
-    function ui(){var p=$('goal-photo-prev');p.src=photoData;p.hidden=!photoData;$('goal-photo-x').hidden=!photoData;}
+  function syncWallets(p,skipId){var s=$(p+'wal');if(!s)return;var c=s.value;s.innerHTML='<option value="">No specific wallet</option>'+(state.wallets||[]).map(function(w){return '<option value="'+w.id+'">'+esc(w.label)+' ('+(state.hideBalances?'•••':fmt(Math.max(0,free(w.id,skipId))))+' free)</option>';}).join('');s.value=c;}
+  function showPhoto(p){var d=photos[p]||'',im=$(p+'photo-prev');if(im){im.src=d;im.hidden=!d;}if($(p+'photo-x'))$(p+'photo-x').hidden=!d;}
+  function pick(inp,p){
+    p=p||'goal-';var f=inp&&inp.files&&inp.files[0];if(!f){photos[p]='';if(inp&&inp.value)inp.value='';showPhoto(p);return;}
+    var im=new Image(),u=URL.createObjectURL(f);
+    im.onload=function(){var m=360,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);photos[p]=c.toDataURL('image/jpeg',.62);URL.revokeObjectURL(u);showPhoto(p);};
+    im.onerror=function(){URL.revokeObjectURL(u);toast('That file is not a picture we can read','error');};
+    im.src=u;
   }
-  function edit(id){
-    initForm();editing=id;var g=id&&(state.goals||[]).find(function(x){return x.id===id;});
-    syncWallets();$('gf-title').textContent=g?'Edit goal':'Add Savings Goal';$('gf-save').textContent=g?'Save changes':'Add Goal';$('gf-cancel').hidden=!g;
-    $('goal-name').value=g?g.name:'';$('goal-target').value=g?g.target:'';$('goal-saved').value=g?g.saved:'';$('goal-note').value=g?g.note||'':'';$('goal-due').value=g&&g.due||'';$('goal-wal').value=g&&g.wal||'';
-    document.querySelectorAll('#goal-skip button').forEach(function(b){b.setAttribute('aria-pressed',!!(g&&(g.skip||[]).indexOf(+b.dataset.d)>=0));});
-    photoData=g&&g.photo||'';var p=$('goal-photo-prev');p.src=photoData;p.hidden=!photoData;$('goal-photo-x').hidden=!photoData;
-    if(g)$('goals').scrollIntoView({behavior:'smooth'});
+  function fill(p,g,skipId){
+    syncWallets(p,skipId);
+    $(p+'name').value=g?g.name:'';$(p+'target').value=g?g.target:'';$(p+'saved').value=g?g.saved:'';$(p+'note').value=g&&g.note||'';$(p+'due').value=g&&g.due||'';$(p+'wal').value=g&&g.wal||'';
+    if($(p+'wal').value!==(g&&g.wal||''))$(p+'wal').value='';   // that wallet no longer exists
+    document.querySelectorAll('#'+p+'skip button').forEach(function(b){b.setAttribute('aria-pressed',!!(g&&(g.skip||[]).indexOf(+b.dataset.d)>=0));});
+    photos[p]=g&&g.photo||'';if($(p+'photo'))$(p+'photo').value='';showPhoto(p);
   }
-  function save1(){
-    var name=$('goal-name').value.trim(),target=cents(parseFloat($('goal-target').value)||0),saved=Math.max(0,cents(parseFloat($('goal-saved').value)||0));
-    if(!name){toast('Enter a goal name','error');return;}if(!(target>0)){toast('Enter a target amount','error');return;}
-    var wal=$('goal-wal').value,skip=[].filter.call(document.querySelectorAll('#goal-skip button'),function(b){return b.getAttribute('aria-pressed')==='true';}).map(function(b){return +b.dataset.d;});
-    if(skip.length>=7){toast('Leave at least one deposit day','error');return;}
-    if(wal&&saved>free(wal,editing)){toast('That wallet does not have that much free','error');return;}
-    var g=editing&&state.goals.find(function(x){return x.id===editing;});
+  /* validate + save from either form; returns true only if the goal was really kept */
+  function commit(p,id){
+    var name=$(p+'name').value.trim(),target=cents(parseFloat($(p+'target').value)||0),saved=Math.max(0,cents(parseFloat($(p+'saved').value)||0));
+    if(!name){toast('Enter a goal name','error');$(p+'name').focus();return false;}if(!(target>0)){toast('Enter a target amount','error');$(p+'target').focus();return false;}
+    var wal=$(p+'wal').value,skip=[].filter.call(document.querySelectorAll('#'+p+'skip button'),function(b){return b.getAttribute('aria-pressed')==='true';}).map(function(b){return +b.dataset.d;}),photo=photos[p]||'';
+    if(skip.length>=7){toast('Leave at least one deposit day','error');return false;}
+    if(wal&&saved>free(wal,id)){toast('That wallet does not have that much free','error');return false;}
+    var g=id&&state.goals.find(function(x){return x.id===id;});
+    if(id&&!g){toast('That jar no longer exists','error');return false;}
     // the whole app is one cloud document (1 MB limit): keep room by refusing a photo that would push it past ~850 KB
     var cur=JSON.stringify(state).length-((g&&g.photo)?g.photo.length:0);
-    if(photoData&&cur+photoData.length>850000){toast('Too many photos saved. Remove one first, or skip the photo.','error');return;}
+    if(photo&&cur+photo.length>850000){toast('Too many photos saved. Remove one first, or skip the photo.','error');return false;}
+    var snap=g&&JSON.stringify(g);
     if(g){g.name=name;g.target=target;g.saved=saved;}else{g={id:uid(),name:name,target:target,saved:saved,log:[]};if(!state.goals)state.goals=[];state.goals.push(g);}
-    g.note=$('goal-note').value.trim();g.due=$('goal-due').value;g.wal=wal;g.skip=skip;g.photo=photoData;
-    var wasNew=!editing,gid=g.id;save();
+    g.note=$(p+'note').value.trim();g.due=$(p+'due').value;g.wal=wal;g.skip=skip;g.photo=photo;
+    var gid=g.id;save();
     // the plan limits (vip.js) can roll a save back and show the paywall: keep what the person typed if that happens
-    if(!(state.goals||[]).some(function(x){return x.id===gid;}))return;
-    edit(null);renderAfterGoal();toast(wasNew?'Goal added ✓':'Goal updated ✓');
-    if(wasNew)window.dispatchEvent(new CustomEvent('fin:goal-added',{detail:{goal:g}}));
+    if(!(state.goals||[]).some(function(x){return x.id===gid;}))return false;
+    var kept=(state.goals||[]).find(function(x){return x.id===gid;});
+    if(id&&(kept.name!==name||kept.target!==target||kept.saved!==saved))return false;   // a plan limit rolled the edit back
+    renderAfterGoal();
+    if(!id)window.dispatchEvent(new CustomEvent('fin:goal-added',{detail:{goal:kept||g}}));
+    return true;
   }
-  window.FinJars={open:openSheet,close:closeSheet,sheetAdd:sheetAdd,sheetPay:sheetPay,sheetEdit:sheetEdit,newJar:newJar,_jar:jar,renderList:renderList,renderDash:renderDash,payout:payout,quick:quick,pick:pick,edit:edit,info:info,dailyTotal:dailyTotal,reserved:reserved};
+  function save1(){if(commit('goal-',null)){fill('goal-',null);toast('Goal added ✓');}}
+  /* ---- the Edit panel ---- */
+  function ensureEdit(){
+    var o=$('gj-ed');if(o)return o;o=document.createElement('div');o.id='gj-ed';o.className='gj-ov gj-ed';o.hidden=true;
+    o.innerHTML='<div class="gj-sh gj-ed-sh" role="dialog" aria-modal="true" aria-labelledby="gj-ed-t"><button type="button" class="gj-x" aria-label="Close" onclick="FinJars.closeEdit()">×</button><h2 id="gj-ed-t" class="gj-sh-t" style="text-align:left;margin:0 0 12px">Edit jar</h2>'+fieldsHTML('ge-')
+      +'<div class="gj-ed-actions"><button type="button" class="btn btn-primary" id="ge-save" style="width:100%;padding:13px 20px;font-size:15px" onclick="FinJars.saveEdit()">Save changes</button>'
+      +'<div class="gj-ed-row"><button type="button" class="btn" onclick="FinJars.closeEdit()">Cancel</button><button type="button" class="btn gj-del" onclick="FinJars.editDelete()">Delete jar</button></div></div></div>';
+    o.addEventListener('click',function(e){if(e.target===o)closeEdit();});
+    o.addEventListener('keydown',function(e){
+      if(e.key==='Tab'){var f=[].filter.call(o.querySelectorAll('button,input,select,a[href]'),function(x){return !x.disabled&&x.offsetParent!==null;});if(!f.length)return;var first=f[0],last=f[f.length-1];
+        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}
+    });
+    document.body.appendChild(o);return o;
+  }
+  function onEditEsc(e){if(e.key==='Escape'){e.preventDefault();closeEdit();}}
+  function openEdit(id,opener){
+    var g=(state.goals||[]).find(function(x){return x.id===id;});if(!g){toast('That jar no longer exists','error');return;}
+    closeSheet(true);var o=ensureEdit();editId=id;editOpener=opener||document.activeElement;
+    $('gj-ed-t').textContent='Edit '+g.name;fill('ge-',g,id);o.hidden=false;document.documentElement.classList.add('gj-lock');document.addEventListener('keydown',onEditEsc);
+    var f=$('ge-name');if(f)f.focus();
+  }
+  function closeEdit(silent){
+    var o=$('gj-ed'),id=editId;editId=null;if(!o||o.hidden)return;o.hidden=true;document.documentElement.classList.remove('gj-lock');document.removeEventListener('keydown',onEditEsc);
+    var op=document.querySelector('.gj-edit[data-gid="'+id+'"]')||editOpener;editOpener=null;if(!silent&&op&&document.body.contains(op))try{op.focus();}catch(e){}
+  }
+  function saveEdit(){if(editId==null)return;var id=editId;if(commit('ge-',id)){closeEdit();toast('Jar updated ✓');}}
+  function editDelete(){var id=editId;closeEdit(true);if(id!=null)delGoal(id);}
+  function edit(id){if(id==null){fill('goal-',null);return;}openEdit(id);}
+  window.FinJars={openEdit:openEdit,closeEdit:closeEdit,saveEdit:saveEdit,editDelete:editDelete,open:openSheet,close:closeSheet,sheetAdd:sheetAdd,sheetPay:sheetPay,sheetEdit:sheetEdit,newJar:newJar,_jar:jar,renderList:renderList,renderDash:renderDash,payout:payout,quick:quick,pick:pick,edit:edit,info:info,dailyTotal:dailyTotal,reserved:reserved};
   window.addGoal=save1;window.addToGoal=add;window.openEditGoal=edit;
   try{if(typeof state==='object'&&state){renderGoals();if(typeof renderDash==='function')renderDash();}}catch(e){}   // app.js drew these before this file loaded
 })();
