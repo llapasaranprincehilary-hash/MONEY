@@ -89,6 +89,7 @@
   async function undo(id){
     var t=(state.transfers||[]).find(function(x){return String(x.id)===String(id);});if(!t)return;id=t.id;
     var from=wal(t.from),to=wal(t.to),loan=t.loanId?(state.loans||[]).find(function(l){return l.id===t.loanId;}):null;
+    if(!from||(t.mode==='own'&&!to)){toast('A wallet in this transfer was removed, so it cannot be undone.','error');return;}
     if(t.loanId&&(!loan||loan.settled||loan.amount!==t.amount||loan.sourceWallet!==t.from)){toast('That loan has changed. Remove it from Loans first.','error');return;}
     var ok=await mtConfirm('Undo this transfer? '+(t.mode==='own'?fmt(t.amount)+' goes back to '+t.fromLabel:'The '+(t.loanId?'loan and ':'')+'amount are put back')+(t.fee>0?' and the charge is removed':'')+'.','↩️','Undo','var(--red)');if(!ok)return;
     if(t.mode==='own'){if(from)mv(from,t.amount);if(to)mv(to,-t.amount);}

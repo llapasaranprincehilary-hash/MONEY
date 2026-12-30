@@ -277,14 +277,14 @@ function normalizeState(raw){
   out.expenses.forEach(e=>{if(typeof e.desc!=='string')e.desc=String(e.desc==null?'':e.desc);});
   out.loans.forEach(l=>{if(typeof l.name!=='string')l.name=String(l.name==null?'':l.name);});
   out.goals.forEach(g=>{g.skip=Array.isArray(g.skip)?g.skip.map(Number).filter(n=>n>=0&&n<=6):[];g.log=Array.isArray(g.log)?g.log.filter(x=>x&&Number(x.a)>0).map(x=>({t:String(x.t||''),a:Number(x.a)})):[];g.due=/^\d{4}-\d\d-\d\d$/.test(g.due||'')?g.due:'';g.wal=typeof g.wal==='string'?g.wal:'';g.photo=/^data:image\//.test(g.photo||'')?g.photo:'';});
-  out.transfers=Array.isArray(out.transfers)?out.transfers.filter(t=>t&&typeof t==='object'&&Number(t.amount)>0).slice(-200).map(t=>({id:String(t.id||uid()),date:/^\d{4}-\d\d-\d\d$/.test(t.date||'')?t.date:today(),mode:t.mode==='friend'?'friend':'own',from:String(t.from||''),fromLabel:String(t.fromLabel||'').slice(0,60),to:String(t.to||''),toLabel:String(t.toLabel||'').slice(0,60),amount:Number(t.amount),fee:Math.max(0,Number(t.fee)||0),inside:!!t.inside,note:String(t.note||'').slice(0,80),payback:!!t.payback,loanId:t.loanId,expenseId:t.expenseId,feeExpenseId:t.feeExpenseId})):[];
+  out.transfers=Array.isArray(out.transfers)?out.transfers.filter(t=>t&&typeof t==='object'&&Number(t.amount)>0).slice(-200).map(t=>({id:t.id,date:/^\d{4}-\d\d-\d\d$/.test(t.date||'')?t.date:today(),mode:t.mode==='friend'?'friend':'own',from:String(t.from||''),fromLabel:String(t.fromLabel||'').slice(0,60),to:String(t.to||''),toLabel:String(t.toLabel||'').slice(0,60),amount:Number(t.amount),fee:Math.max(0,Number(t.fee)||0),inside:!!t.inside,note:String(t.note||'').slice(0,80),payback:!!t.payback,loanId:t.loanId,expenseId:t.expenseId,feeExpenseId:t.feeExpenseId})):[];
   out.goalsDone=Array.isArray(out.goalsDone)?out.goalsDone.filter(x=>x&&typeof x==='object').slice(-50):[];
   out.goals.forEach(g=>{if(typeof g.name!=='string')g.name=String(g.name==null?'':g.name);});
   out.budgetLimit=Math.max(0,Number(out.budgetLimit)||0);
   delete out.allowance;delete out.dashboardMode; // Allowance Mode was removed; drop leftovers from old saves, backups and cloud copies
   // ids must be unique NUMBERS: the UI compares them with === and prints them inside onclick="..."
   let maxId=0;
-  const lists=['income','expenses','loans','goals'];
+  const lists=['income','expenses','loans','goals','goalsDone','transfers'];
   lists.forEach(k=>out[k].forEach(x=>{
     if(typeof x.id==='string'&&x.id.trim()!==''&&isFinite(Number(x.id)))x.id=Number(x.id);
     if(typeof x.id==='number'&&isFinite(x.id)&&x.id>maxId)maxId=x.id;
@@ -2157,7 +2157,9 @@ function addIncome(){
   window.dispatchEvent(new CustomEvent('fin:income-added',{detail:{amount,walletId}}));
 }
 function walletOptionsHTML(selectedId){
-  return (state.wallets||[]).map(w=>`<option value="${w.id}"${w.id===selectedId?' selected':''}>${esc(w.label)}</option>`).join('');
+  // a record whose wallet was removed keeps its original value: without this the <select> falls back to the first wallet and a plain edit would charge that wallet
+  const gone=selectedId&&!(state.wallets||[]).some(w=>w.id===selectedId)?`<option value="${escAttr(selectedId)}" selected>${esc(String(selectedId))} (removed wallet)</option>`:'';
+  return gone+(state.wallets||[]).map(w=>`<option value="${w.id}"${w.id===selectedId?' selected':''}>${esc(w.label)}</option>`).join('');
 }
 function yearOptionsHTML(selectedYear){
   let html='';
@@ -2673,7 +2675,7 @@ async function confirmRemoveWallet(walletId){
   const w=(state.wallets||[]).find(x=>x.id===walletId);
   if(!w)return;
   if((state.wallets||[]).length<=1){toast('Cannot remove last wallet','error');return;}
-  const ok=await mtConfirm(`Remove "${w.label}"? Balance of ${fmt(w.balance)} will be lost. Expenses logged to this wallet stay.`,'⚠️','Yes, remove it');
+  const ok=await mtConfirm(`Remove "${w.label}"? Balance of ${fmt(w.balance)} will be lost. Expenses logged to this wallet stay.${(state.goals||[]).some(g=>g.wal===walletId)?' Jars kept in it will no longer be tied to a wallet.':''}`,'⚠️','Yes, remove it');
   if(ok)removeWallet(walletId);
 }
 function removeWallet(walletId){
@@ -2681,6 +2683,9 @@ function removeWallet(walletId){
   const w=state.wallets.find(x=>x.id===walletId);
   if(!w)return;
   state.wallets=state.wallets.filter(x=>x.id!==walletId);
+  // keep history readable and consistent: expenses keep the wallet's NAME (the app already shows a text source as-is), jars stop pointing at a wallet that is gone
+  (state.expenses||[]).forEach(e=>{if(e.source===walletId)e.source=w.label;});
+  (state.goals||[]).forEach(g=>{if(g.wal===walletId)g.wal='';});
   save();renderAfterWallet();toast(w.label+' wallet removed');
 }
 function settle(id){

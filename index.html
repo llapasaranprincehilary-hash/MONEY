@@ -1555,6 +1555,7 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
 </style>
 <link rel="stylesheet" href="goals-jar.css">
 <link rel="stylesheet" href="transfer.css">
+<link rel="stylesheet" href="datacheck.css">
 </head>
 <body>
 <div id="fin-auth-boot" role="status" aria-live="polite" aria-label="Loading Finuity"><svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -2469,6 +2470,13 @@ body.light #fin-auth-boot{--fb-hi:#c98a06}
           <div style="font-size:11px;color:var(--muted)">Save a full JSON backup of all your data</div>
         </div>
         <button class="btn btn-ghost btn-sm" onclick="backupData()">Download</button>
+      </div>
+      <div class="row">
+        <div>
+          <div style="font-size:13px;font-weight:500">Check my data</div>
+          <div style="font-size:11px;color:var(--muted)">Look for double entries, broken links and anything that looks off</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="FinDataCheck.open(this)">Check</button>
       </div>
       <div class="row">
         <div>
@@ -3428,6 +3436,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeGuestS
 </script>
 <script src="goals-jar.js"></script>
 <script src="transfer.js"></script>
+<script src="datacheck.js"></script>
 <script src="lock-fin.js"></script>
 </body>
 </html>
